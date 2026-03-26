@@ -1,6 +1,7 @@
 import React from 'react';
 import { Navbar, Nav } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
+import profileImg from '../img/profile-avatar.jpg';
 
 const NavbarComponent = ({ onLogout }) => {
   const navigate = useNavigate();
@@ -8,6 +9,9 @@ const NavbarComponent = ({ onLogout }) => {
   const onNavigate = (route) => {
     console.log('Navigating to:', route);  
     switch(route) {
+      case 'Profile':
+        navigate('/profile');
+        break;
       case 'TrackExercise':
         navigate('/trackExercise');
         break;
@@ -28,6 +32,13 @@ const NavbarComponent = ({ onLogout }) => {
       <Navbar.Collapse id="basic-navbar-nav">
         <Nav className="mr-auto">
         <Nav>
+            <Nav.Link className="custom-nav-link" onClick={() => onNavigate('Profile')}>
+              <img
+                src={profileImg}
+                alt="User profile"
+                className="profile-avatar"
+              />
+            </Nav.Link>
           <Nav.Link className="custom-nav-link" onClick={() => onNavigate('TrackExercise')}>Track New Exercise</Nav.Link>
           <Nav.Link className="custom-nav-link" onClick={() => onNavigate('Statistics')}>Statistics</Nav.Link>
           <Nav.Link className="custom-nav-link" onClick={() => onNavigate('Journal')}>Weekly Journal</Nav.Link>
