@@ -1,0 +1,97 @@
+
+.figma-container {
+  max-width: 550px;
+  margin: 40px auto;
+  padding: 0 20px;
+  text-align: left !important; 
+}
+
+.figma-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #F54996;
+  
+  text-align: left;
+}
+
+.figma-heading{
+  margin-bottom: 30px;
+}
+
+.figma-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Forces side-by-side layout for Name and Phone/Age */
+.figma-row {
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 20px;
+  width: 100%;
+}
+
+/* Vertical stacking for Label and Input */
+.figma-field {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  flex: 1;
+}
+
+.figma-field label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 8px;
+  display: block !important;
+}
+
+.figma-input {
+  width: 100% !important;
+  padding: 14px 16px !important;
+  border: 1px solid #E0E0E0 !important;
+  border-radius: 10px !important;
+  font-size: 16px;
+  background-color: #FFFFFF !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  color: #333;
+}
+
+.figma-input:focus {
+  border-color: #F54996 !important;
+  outline: none;
+}
+
+.figma-textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.figma-btn {
+  background-color: #F54996 !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 16px !important;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 10px;
+  transition: opacity 0.2s ease;
+}
+
+.figma-btn:hover {
+  opacity: 0.9;
+}
+
+/* Mobile check: stack side-by-side rows on small screens */
+@media (max-width: 500px) {
+  .figma-row {
+    flex-direction: column !important;
+    gap: 24px;
+  }
+}

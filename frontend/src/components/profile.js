@@ -1,5 +1,6 @@
 import React from 'react';
 import profileImg from '../img/profile-avatar.jpg';
+import UpdateProfileForm from './updateProfileForm';
 
 const Profile = ({ currentUser }) => {
 
@@ -16,7 +17,7 @@ const Profile = ({ currentUser }) => {
 
       <hr />
 
-      <p>Profile details will appear here.</p>
+      <UpdateProfileForm/>
 
     </div>
   );
