@@ -1,0 +1,48 @@
+name: Python Quality Gate
+
+on:
+  push:
+    branches: [ main ]
+    # Only trigger if files ending in .py are changed
+    paths:
+      - '**/*.py'
+      - '**/requirements.txt'
+      - '**/pyproject.toml'
+  pull_request:
+    branches: [ main ]
+    # Only trigger if files ending in .py are changed
+    paths:
+      - '**/*.py'
+      - '**/requirements.txt'
+      - '**/pyproject.toml'
+
+jobs:
+  quality-assurance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install black mypy pytest
+          # Install dependencies from all microservices if needed, 
+          # or navigate to a specific directory first
+          find . -name "requirements.txt" -exec pip install -r {} +
+
+      - name: Check Formatting (Black)
+        # We run black specifically on the root to catch all .py files
+        run: black . --check
+
+      - name: Static Type Checking (Mypy)
+        run: mypy .
+
+      - name: Run Unit Tests (Pytest)
+        run: pytest
