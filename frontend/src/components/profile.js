@@ -1,6 +1,7 @@
 import React from 'react';
 import profileImg from '../img/profile-avatar.jpg';
 import UpdateProfileForm from './updateProfileForm';
+import PersonalStats from './PersonalStats';
 
 const Profile = ({ currentUser }) => {
 
@@ -17,6 +18,7 @@ const Profile = ({ currentUser }) => {
 
       <hr />
 
+      <PersonalStats age={26} weight={61} height={'5\'6"'} streak={12} />
       <UpdateProfileForm currentUser={currentUser} />
 
     </div>

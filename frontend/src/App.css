@@ -64,9 +64,8 @@ p.successMessage {
 }
 
 .componentContainer {
-  padding: 30px;
+  padding: 10px;
   background-color: #f0f0f0; 
-  border-radius: 10px;
   max-width: 900px; 
 }
 
@@ -143,4 +142,43 @@ input#duration {
 
 .signup {
   margin: 20px;
+}
+
+.personal-stats {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 50px;
+  flex-wrap: nowrap;
+}
+
+.stat-card {
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 14px 10px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  border: 1px solid #F54996;
+}
+
+.stat-label {
+  font-size: 11px;
+  font-weight: 300;
+  letter-spacing: 1px;
+  color: #131313;
+  text-transform: uppercase;
+}
+
+.stat-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: #333;
+}
+
+.stat-icon {
+  margin-right: 4px;
 }
