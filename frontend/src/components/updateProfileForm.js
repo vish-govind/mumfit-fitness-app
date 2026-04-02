@@ -1,16 +1,47 @@
 
-import './updateProfileForm.css';
-import React, { useState } from 'react';
 
-const UpdateProfileForm = () => {
+import './updateProfileForm.css';
+import React, { useState, useEffect } from 'react';
+import { getProfile, updateProfile } from '../api';
+
+
+const UpdateProfileForm = ({ currentUser }) => {
+  const userId = currentUser;
   const [formData, setFormData] = useState({
     firstName: '', lastName: '', email: '', phone: '', age: '', bio: ''
   });
+  const [successMessage, setSuccessMessage] = useState('');
+
+  useEffect(() => {
+    // Fetch profile data on mount
+    const fetchProfile = async () => {
+      try {
+        const data = await getProfile(userId);
+        setFormData(data);
+      } catch (error) {
+        // Optionally handle error
+      }
+    };
+    fetchProfile();
+  }, [userId]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    try {
+      await updateProfile(userId, formData);
+      setSuccessMessage('Profile saved successfully!');
+      console.log('Profile data:', formData);
+    } catch (error) {
+      setSuccessMessage('');
+      // Optionally handle error
+    }
+  };
+
 
   return (
     <div className="figma-container">
@@ -18,13 +49,12 @@ const UpdateProfileForm = () => {
         <div className="figma-title">Personal Information</div>
         <div>Update your personal details and contact information</div>
       </div>
-      <form className="figma-form">
-        
+      <form className="figma-form" onSubmit={handleSave}>
         {/* Row 1: Name */}
         <div className="figma-row">
           <div className="figma-field">
             <label>First Name</label>
-            <input disable type="text" name="firstName" className="figma-input" placeholder="e.g. Jane" value={formData.firstName} onChange={handleChange} />
+            <input type="text" name="firstName" className="figma-input" placeholder="e.g. Jane" value={formData.firstName} onChange={handleChange} />
           </div>
           <div className="figma-field">
             <label>Last Name</label>
@@ -57,6 +87,7 @@ const UpdateProfileForm = () => {
         </div>
 
         <button type="submit" className="figma-btn">Save Changes</button>
+        {successMessage && <div style={{ color: 'green', marginTop: '10px' }}>{successMessage}</div>}
       </form>
     </div>
   );

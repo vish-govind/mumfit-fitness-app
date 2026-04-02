@@ -28,7 +28,11 @@ connection.on('error', (error) => {
 
 // Routes
 const exercisesRouter = require('./routes/exercises');
+const usersRouter = require('./routes/users');
+const profileRouter = require('./routes/profile');
 app.use('/exercises', exercisesRouter);
+app.use('/users', usersRouter);
+app.use('/profile', profileRouter);
 
 // Error handling middleware
 app.use((err, req, res, next) => {
