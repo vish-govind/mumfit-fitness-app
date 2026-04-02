@@ -17,7 +17,7 @@ const Profile = ({ currentUser }) => {
 
       <hr />
 
-      <UpdateProfileForm/>
+      <UpdateProfileForm currentUser={currentUser} />
 
     </div>
   );

@@ -5,9 +5,8 @@ import React, { useState, useEffect } from 'react';
 import { getProfile, updateProfile } from '../api';
 
 
-const UpdateProfileForm = () => {
-  // Replace with actual userId logic as needed
-  const userId = 'currentUserId';
+const UpdateProfileForm = ({ currentUser }) => {
+  const userId = currentUser;
   const [formData, setFormData] = useState({
     firstName: '', lastName: '', email: '', phone: '', age: '', bio: ''
   });
