@@ -1,0 +1,118 @@
+.personal-stats {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 50px;
+  flex-wrap: nowrap;
+}
+
+.stat-card {
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 16px 10px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  border: 1px solid #F54996;
+  position: relative;
+}
+
+.stat-card-editable {
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+}
+
+.stat-card-editable:hover {
+  background-color: #fff0f5;
+  box-shadow: 0 0 8px rgba(245, 73, 150, 0.25);
+}
+
+.stat-card-editable:hover .pencil-btn {
+  opacity: 1;
+}
+
+.stat-card-editing {
+  background-color: #fff0f5;
+  box-shadow: 0 0 8px rgba(245, 73, 150, 0.25);
+}
+
+.stat-label {
+  font-size: 11px;
+  font-weight: 300;
+  letter-spacing: 1px;
+  color: #131313;
+  text-transform: uppercase;
+}
+
+.pencil-btn {
+  opacity: 0;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background-color: #e8e8e8;
+  border: none;
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+}
+
+.pencil-btn:hover {
+  background-color: #ddd;
+}
+
+.stat-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: #333;
+  font-family: 'Barlow', sans-serif;
+}
+
+.stat-icon {
+  margin-right: 4px;
+}
+
+.stat-edit-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stat-edit-input {
+  width: 50px;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: 'Barlow', sans-serif;
+  text-align: center;
+  border: 2px solid #F54996;
+  border-radius: 6px;
+  padding: 4px;
+  outline: none;
+  color: #333;
+}
+
+.stat-action-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stat-value-empty {
+  font-size: 16px;
+  font-weight: 600;
+  font-family: 'Barlow', sans-serif;
+  color: #F54996;
+  cursor: pointer;
+  border-bottom: 1px dashed #F54996;
+  padding-bottom: 2px;
+}

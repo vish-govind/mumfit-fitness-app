@@ -1,22 +1,109 @@
-import React from 'react';
+import React, { useState } from 'react';
+import './PersonalStats.css';
 
-const PersonalStats = ({ age, weight, height, streak }) => {
+const PencilIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#888" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+    <path d="m15 5 4 4" />
+  </svg>
+);
+
+const CheckIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F54996" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
+
+const CloseIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#888" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+);
+
+const PersonalStats = ({ age, weight, height, streak, onEditStat }) => {
+  const [editingStat, setEditingStat] = useState(null);
+  const [editValue, setEditValue] = useState('');
+
+  const formatValue = (val, suffix) => {
+    if (val === null || val === undefined || val === '') return null;
+    return suffix ? `${val} ${suffix}` : val;
+  };
+
   const stats = [
-    { label: 'AGE', value: `${age} yrs` },
-    { label: 'WEIGHT', value: `${weight} kg` },
-    { label: 'HEIGHT', value: height },
-    { label: 'STREAK', value: streak, icon: '\uD83D\uDD25' },
+    { label: 'AGE', value: formatValue(age, 'yrs'), raw: age, editable: true },
+    { label: 'WEIGHT (kg)', value: formatValue(weight, 'kg'), raw: weight, editable: true },
+    { label: 'HEIGHT (cm)', value: formatValue(height, 'cm'), raw: height, editable: true },
+    { label: 'STREAK', value: streak || 0, icon: '\uD83D\uDD25', editable: false },
   ];
+
+  const handlePencilClick = (e, stat) => {
+    e.stopPropagation();
+    if (!stat.editable) return;
+    setEditingStat(stat.label);
+    setEditValue(stat.raw || '');
+  };
+
+  const handleSave = (label) => {
+    if (onEditStat) {
+      onEditStat(label, editValue);
+    }
+    setEditingStat(null);
+  };
+
+  const handleCancel = () => {
+    setEditingStat(null);
+  };
+
+  const handleKeyDown = (e, label) => {
+    if (e.key === 'Enter') handleSave(label);
+    if (e.key === 'Escape') handleCancel();
+  };
 
   return (
     <div className="personal-stats">
       {stats.map((stat) => (
-        <div className="stat-card" key={stat.label}>
+        <div
+          className={`stat-card ${stat.editable ? 'stat-card-editable' : ''} ${editingStat === stat.label ? 'stat-card-editing' : ''}`}
+          key={stat.label}
+        >
           <span className="stat-label">{stat.label}</span>
-          <span className="stat-value">
-            {stat.icon && <span className="stat-icon">{stat.icon}</span>}
-            {stat.value}
-          </span>
+          {editingStat === stat.label ? (
+            <div className="stat-edit-row">
+              <input
+                className="stat-edit-input"
+                type={stat.label === 'HEIGHT' ? 'text' : 'number'}
+                value={editValue}
+                onChange={(e) => setEditValue(e.target.value)}
+                onKeyDown={(e) => handleKeyDown(e, stat.label)}
+                autoFocus
+              />
+              <button className="stat-action-btn stat-save-btn" onClick={() => handleSave(stat.label)}>
+                <CheckIcon />
+              </button>
+              <button className="stat-action-btn stat-cancel-btn" onClick={handleCancel}>
+                <CloseIcon />
+              </button>
+            </div>
+          ) : (
+            <>
+              {stat.value !== null ? (
+                <span className="stat-value">
+                  {stat.icon && <span className="stat-icon">{stat.icon}</span>}
+                  {stat.value}
+                </span>
+              ) : (
+                <span className="stat-value-empty" onClick={(e) => handlePencilClick(e, stat)}>
+                  Set
+                </span>
+              )}
+              {stat.editable && stat.value !== null && (
+                <button className="pencil-btn" onClick={(e) => handlePencilClick(e, stat)}>
+                  <PencilIcon />
+                </button>
+              )}
+            </>
+          )}
         </div>
       ))}
     </div>
