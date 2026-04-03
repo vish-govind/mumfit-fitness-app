@@ -1,16 +1,23 @@
 
 .figma-container {
-  max-width: 550px;
+  max-width: 990px;
   margin: 40px auto;
-  padding: 0 20px;
-  text-align: left !important; 
+  padding: 0 9px;
+  text-align: left !important;
+}
+
+.gray-card {
+  width: 100%; 
+  background-color: #F5F5F5;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  padding: 30px;
 }
 
 .figma-title {
   font-size: 16px;
   font-weight: 700;
   color: #F54996;
-  
   text-align: left;
 }
 
@@ -75,13 +82,19 @@
   color: #FFFFFF !important;
   border: none !important;
   border-radius: 10px !important;
-  padding: 16px !important;
-  font-size: 18px;
-  font-weight: 700;
+  padding: 10px 20px !important;
+  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
-  width: 100%;
+  width: auto;
   margin-top: 10px;
   transition: opacity 0.2s ease;
+}
+
+.btn-wrapper {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 15px;  
 }
 
 .figma-btn:hover {

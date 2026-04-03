@@ -134,6 +134,7 @@ input#duration {
   height: 80px;
   border-radius: 50%;
   margin-bottom: 20px;
+  border: 3px solid #F54996;
 }
 
 .profile-container {
