@@ -2,16 +2,9 @@ import React, { useState } from 'react';
 import './PersonalStats.css';
 
 const FireIcon = ({ isInactive }) => (
-  <svg
-    className={`streak-fire-icon ${isInactive ? 'streak-fire-icon-inactive' : 'streak-fire-icon-active'}`}
-    width="20"
-    height="20"
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    aria-hidden="true"
-  >
-    <path d="M13.5 2.5c.3 2.2-.7 3.8-1.8 5.1-.8 1-1.6 1.8-1.7 3.1-.1 1.5.8 2.5 2.1 2.5 1.8 0 3-1.4 3-3.6 0-1.1-.3-2.3-1-3.7 3.6 2 5.9 5.7 5.9 9.3 0 4.1-3.2 7.3-7.5 7.3S5 19.3 5 15.2c0-3.2 2-6.5 5-8.7 0 .8.3 1.6.9 2.1.2-2.6 1.3-4.7 2.6-6.1Z" />
-  </svg>
+  <span className={`streak-fire-icon ${isInactive ? 'streak-fire-icon-inactive' : 'streak-fire-icon-active'}`}>
+    🔥
+  </span>
 );
 
 const PencilIcon = () => (

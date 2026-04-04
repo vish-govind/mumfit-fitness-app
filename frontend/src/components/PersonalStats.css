@@ -143,16 +143,17 @@
   display: inline-block;
   margin-right: 4px;
   transition: all 0.3s ease;
+  font-size: 20px;
 }
 
 .streak-fire-icon-active {
-  fill: #F54996;
-  color: #F54996;
+  opacity: 1;
+  filter: drop-shadow(0 0 2px #F54996);
 }
 
 .streak-fire-icon-inactive {
-  fill: #d3d3d3;
-  color: #d3d3d3;
+  opacity: 0.5;
+  filter: grayscale(100%) drop-shadow(0 0 2px rgba(0, 0, 0, 0.1));
 }
 
 /* Streak Tooltip */
