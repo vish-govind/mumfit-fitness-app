@@ -1,6 +1,19 @@
 import React, { useState } from 'react';
 import './PersonalStats.css';
 
+const FireIcon = ({ isInactive }) => (
+  <svg
+    className={`streak-fire-icon ${isInactive ? 'streak-fire-icon-inactive' : 'streak-fire-icon-active'}`}
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+  >
+    <path d="M13.5 2.5c.3 2.2-.7 3.8-1.8 5.1-.8 1-1.6 1.8-1.7 3.1-.1 1.5.8 2.5 2.1 2.5 1.8 0 3-1.4 3-3.6 0-1.1-.3-2.3-1-3.7 3.6 2 5.9 5.7 5.9 9.3 0 4.1-3.2 7.3-7.5 7.3S5 19.3 5 15.2c0-3.2 2-6.5 5-8.7 0 .8.3 1.6.9 2.1.2-2.6 1.3-4.7 2.6-6.1Z" />
+  </svg>
+);
+
 const PencilIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#888" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
@@ -24,6 +37,7 @@ const CloseIcon = () => (
 const PersonalStats = ({ age, weight, height, streak, onEditStat }) => {
   const [editingStat, setEditingStat] = useState(null);
   const [editValue, setEditValue] = useState('');
+  const streakCount = Number(streak) || 0;
 
   const formatValue = (val, suffix) => {
     if (val === null || val === undefined || val === '') return null;
@@ -34,7 +48,6 @@ const PersonalStats = ({ age, weight, height, streak, onEditStat }) => {
     { key: 'age', label: 'AGE', value: formatValue(age, 'yrs'), raw: age, editable: true },
     { key: 'weight', label: 'WEIGHT (kg)', value: formatValue(weight, 'kg'), raw: weight, editable: true },
     { key: 'height', label: 'HEIGHT (cm)', value: formatValue(height, 'cm'), raw: height, editable: true },
-    { key: 'streak', label: 'STREAK', value: streak || 0, icon: '🔥', editable: false },
   ];
 
   const handlePencilClick = (e, stat) => {
@@ -106,6 +119,21 @@ const PersonalStats = ({ age, weight, height, streak, onEditStat }) => {
           )}
         </div>
       ))}
+
+      {/* Dedicated Streak Card */}
+      <div
+        className="stat-card streak-card"
+        aria-label={`Activity streak: ${streakCount} days`}
+      >
+        <span className="stat-label">STREAK</span>
+        <span className="stat-value">
+          <FireIcon isInactive={streakCount === 0} />
+          {streakCount}
+        </span>
+        <span className="streak-tooltip">
+          {streakCount > 0 ? `${streakCount} Days Active!` : 'Start today to build your streak!'}
+        </span>
+      </div>
     </div>
   );
 };
