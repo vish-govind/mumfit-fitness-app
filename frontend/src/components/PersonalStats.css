@@ -116,3 +116,79 @@
   border-bottom: 1px dashed #F54996;
   padding-bottom: 2px;
 }
+
+/* Streak Card Styling */
+.streak-card {
+  position: relative;
+  border: 1px solid #F54996;
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 16px 10px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+  cursor: default;
+}
+
+.streak-card:hover {
+  box-shadow: 0 0 8px rgba(245, 73, 150, 0.15);
+  background-color: #fff5fa;
+}
+
+/* Fire Icon Styling */
+.streak-fire-icon {
+  display: inline-block;
+  margin-right: 4px;
+  transition: all 0.3s ease;
+}
+
+.streak-fire-icon-active {
+  fill: #F54996;
+  color: #F54996;
+}
+
+.streak-fire-icon-inactive {
+  fill: #d3d3d3;
+  color: #d3d3d3;
+}
+
+/* Streak Tooltip */
+.streak-tooltip {
+  position: absolute;
+  bottom: -35px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #333;
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: 'Barlow', sans-serif;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 10;
+  margin-bottom: 5px;
+}
+
+.streak-card:hover .streak-tooltip {
+  opacity: 1;
+}
+
+/* Responsive Design */
+@media (max-width: 650px) {
+  .personal-stats {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .stat-card, .streak-card {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 120px;
+  }
+}
