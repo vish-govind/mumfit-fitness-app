@@ -22,10 +22,10 @@ const Profile = ({ currentUser }) => {
     localStorage.setItem(getStorageKey(currentUser), JSON.stringify(stats));
   }, [stats, currentUser]);
 
-  const handleEditStat = (label, value) => {
+  const handleEditStat = (key, value) => {
     setStats(prev => ({
       ...prev,
-      [label.toLowerCase()]: value,
+      [key]: value,
     }));
   };
 

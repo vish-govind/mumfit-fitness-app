@@ -31,22 +31,22 @@ const PersonalStats = ({ age, weight, height, streak, onEditStat }) => {
   };
 
   const stats = [
-    { label: 'AGE', value: formatValue(age, 'yrs'), raw: age, editable: true },
-    { label: 'WEIGHT (kg)', value: formatValue(weight, 'kg'), raw: weight, editable: true },
-    { label: 'HEIGHT (cm)', value: formatValue(height, 'cm'), raw: height, editable: true },
-    { label: 'STREAK', value: streak || 0, icon: '\uD83D\uDD25', editable: false },
+    { key: 'age', label: 'AGE', value: formatValue(age, 'yrs'), raw: age, editable: true },
+    { key: 'weight', label: 'WEIGHT (kg)', value: formatValue(weight, 'kg'), raw: weight, editable: true },
+    { key: 'height', label: 'HEIGHT (cm)', value: formatValue(height, 'cm'), raw: height, editable: true },
+    { key: 'streak', label: 'STREAK', value: streak || 0, icon: '🔥', editable: false },
   ];
 
   const handlePencilClick = (e, stat) => {
     e.stopPropagation();
     if (!stat.editable) return;
-    setEditingStat(stat.label);
+    setEditingStat(stat.key);
     setEditValue(stat.raw || '');
   };
 
-  const handleSave = (label) => {
+  const handleSave = (key) => {
     if (onEditStat) {
-      onEditStat(label, editValue);
+      onEditStat(key, editValue);
     }
     setEditingStat(null);
   };
@@ -55,8 +55,8 @@ const PersonalStats = ({ age, weight, height, streak, onEditStat }) => {
     setEditingStat(null);
   };
 
-  const handleKeyDown = (e, label) => {
-    if (e.key === 'Enter') handleSave(label);
+  const handleKeyDown = (e, key) => {
+    if (e.key === 'Enter') handleSave(key);
     if (e.key === 'Escape') handleCancel();
   };
 
@@ -64,21 +64,21 @@ const PersonalStats = ({ age, weight, height, streak, onEditStat }) => {
     <div className="personal-stats">
       {stats.map((stat) => (
         <div
-          className={`stat-card ${stat.editable ? 'stat-card-editable' : ''} ${editingStat === stat.label ? 'stat-card-editing' : ''}`}
-          key={stat.label}
+          className={`stat-card ${stat.editable ? 'stat-card-editable' : ''} ${editingStat === stat.key ? 'stat-card-editing' : ''}`}
+          key={stat.key}
         >
           <span className="stat-label">{stat.label}</span>
-          {editingStat === stat.label ? (
+          {editingStat === stat.key ? (
             <div className="stat-edit-row">
               <input
                 className="stat-edit-input"
-                type={stat.label === 'HEIGHT' ? 'text' : 'number'}
+                type={stat.key === 'height' ? 'text' : 'number'}
                 value={editValue}
                 onChange={(e) => setEditValue(e.target.value)}
-                onKeyDown={(e) => handleKeyDown(e, stat.label)}
+                onKeyDown={(e) => handleKeyDown(e, stat.key)}
                 autoFocus
               />
-              <button className="stat-action-btn stat-save-btn" onClick={() => handleSave(stat.label)}>
+              <button className="stat-action-btn stat-save-btn" onClick={() => handleSave(stat.key)}>
                 <CheckIcon />
               </button>
               <button className="stat-action-btn stat-cancel-btn" onClick={handleCancel}>
