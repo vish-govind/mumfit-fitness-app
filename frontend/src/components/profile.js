@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import profileImg from '../img/profile-avatar.jpg';
 import UpdateProfileForm from './updateProfileForm';
 import PersonalStats from './PersonalStats';
+import ProfileHeader from './ProfileHeader';
 
 const getStorageKey = (username) => `stats_${username}`;
 
@@ -31,16 +31,8 @@ const Profile = ({ currentUser }) => {
 
   return (
     <div className="componentContainer profile-container">
-      
-     <img
-    src={profileImg}
-    alt="User profile"
-    className="profile-avatar-large"
-    />
-
-      <h2>Hi {currentUser}!!</h2>
-
-      <hr />
+    
+     <ProfileHeader currentUser={currentUser} />
 
       <PersonalStats
         age={stats.age}

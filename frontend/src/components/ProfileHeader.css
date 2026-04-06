@@ -1,0 +1,76 @@
+.profile-avatar-large {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 3px solid #F54996;
+  object-fit: cover; 
+  display: block;
+}
+
+.image-container {
+   position: relative;
+   width: 120px;
+   height: 120px;
+   margin: 0 auto 15px auto; 
+}
+
+/* Hide default image/file upload box since we are using overlay feature */
+.file-input {
+  display: none;
+}
+
+/* Change overlay */
+.image-overlay {
+ position: absolute;
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+
+  background-color: rgba(0, 0, 0, 0.5);
+  color: white;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  opacity: 0;
+  transition: 0.3s;
+}
+
+/* Show change on hover */
+.image-container:hover .image-overlay {
+  opacity: 1;
+}
+
+/* Remove overlay */
+.remove-overlay {
+ position: absolute;
+  bottom: 0;
+  left: 0;
+
+  width: 100%;
+  height: 30px;
+
+  background-color: #F54996;
+  color: white;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 12px;
+
+  border-bottom-left-radius: 50%;
+  border-bottom-right-radius: 50%;
+
+  opacity: 0;
+  transition: 0.3s;
+}
+
+/* Show remove on hover */
+.image-container:hover .remove-overlay {
+  opacity: 1;
+}
