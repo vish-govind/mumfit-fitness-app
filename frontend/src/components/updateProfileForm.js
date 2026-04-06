@@ -6,7 +6,6 @@ import { getProfile, updateProfile } from '../api';
 
 
 const UpdateProfileForm = ({ currentUser }) => {
-  const userId = currentUser;
   const [formData, setFormData] = useState({
     firstName: '', lastName: '', email: '', bio: ''
   });
@@ -16,14 +15,14 @@ const UpdateProfileForm = ({ currentUser }) => {
     // Fetch profile data on mount
     const fetchProfile = async () => {
       try {
-        const data = await getProfile(userId);
+        const data = await getProfile(currentUser);
         setFormData(data);
       } catch (error) {
-        // Optionally handle error
+        console.error('Failed to fetch profile');
       }
     };
     fetchProfile();
-  }, [userId]);
+  }, [currentUser]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -33,12 +32,12 @@ const UpdateProfileForm = ({ currentUser }) => {
   const handleSave = async (e) => {
     e.preventDefault();
     try {
-      await updateProfile(userId, formData);
+      await updateProfile(formData, currentUser);
       setSuccessMessage('Profile saved successfully!');
       console.log('Profile data:', formData);
     } catch (error) {
+      console.error('Error saving profile:', error);
       setSuccessMessage('');
-      // Optionally handle error
     }
   };
 
