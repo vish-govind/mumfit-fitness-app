@@ -16,9 +16,10 @@ const api = axios.create({
 
 export const trackExercise = payload => api.post(`/exercises/add`, payload);
 
-export const getProfile = async (userId) => {
+export const getProfile = async (username) => {
     try {
-        const response = await api.get(`/profile/${userId}`);
+        const config = username ? { headers: { 'x-username': username } } : {};
+        const response = await api.get(`/profile`, config);
         return response.data;
     } catch (error) {
         console.error('Error fetching profile:', error);
@@ -26,9 +27,10 @@ export const getProfile = async (userId) => {
     }
 };
 
-export const updateProfile = async (userId, profileData) => {
+export const updateProfile = async (profileData, username) => {
     try {
-        const response = await api.post(`/profile/${userId}`, profileData);
+        const config = username ? { headers: { 'x-username': username } } : {};
+        const response = await api.post(`/profile`, profileData, config);
         return response.data;
     } catch (error) {
         console.error('Error updating profile:', error);

@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
 import './PersonalStats.css';
 
+const FireIcon = ({ isInactive }) => (
+  <span className={`streak-fire-icon ${isInactive ? 'streak-fire-icon-inactive' : 'streak-fire-icon-active'}`}>
+    🔥
+  </span>
+);
+
 const PencilIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#888" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
@@ -24,6 +30,7 @@ const CloseIcon = () => (
 const PersonalStats = ({ age, weight, height, streak, onEditStat }) => {
   const [editingStat, setEditingStat] = useState(null);
   const [editValue, setEditValue] = useState('');
+  const streakCount = Number(streak) || 0;
 
   const formatValue = (val, suffix) => {
     if (val === null || val === undefined || val === '') return null;
@@ -34,7 +41,6 @@ const PersonalStats = ({ age, weight, height, streak, onEditStat }) => {
     { key: 'age', label: 'AGE', value: formatValue(age, 'yrs'), raw: age, editable: true },
     { key: 'weight', label: 'WEIGHT (kg)', value: formatValue(weight, 'kg'), raw: weight, editable: true },
     { key: 'height', label: 'HEIGHT (cm)', value: formatValue(height, 'cm'), raw: height, editable: true },
-    { key: 'streak', label: 'STREAK', value: streak || 0, icon: '🔥', editable: false },
   ];
 
   const handlePencilClick = (e, stat) => {
@@ -106,6 +112,21 @@ const PersonalStats = ({ age, weight, height, streak, onEditStat }) => {
           )}
         </div>
       ))}
+
+      {/* Dedicated Streak Card */}
+      <div
+        className="stat-card streak-card"
+        aria-label={`Activity streak: ${streakCount} days`}
+      >
+        <span className="stat-label">STREAK</span>
+        <span className="stat-value">
+          <FireIcon isInactive={streakCount === 0} />
+          {streakCount}
+        </span>
+        <span className="streak-tooltip">
+          {streakCount > 0 ? `${streakCount} Days Active!` : 'Start today to build your streak!'}
+        </span>
+      </div>
     </div>
   );
 };
