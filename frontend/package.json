@@ -28,6 +28,11 @@
     "cy:run": "cypress run",
     "lint": "eslint src"
   },
+   "jest": {
+    "transformIgnorePatterns": [
+      "/node_modules/(?!axios)/"
+    ]
+  },
   "browserslist": {
     "production": [
       ">0.2%",
