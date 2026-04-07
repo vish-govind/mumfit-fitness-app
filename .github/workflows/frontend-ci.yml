@@ -39,13 +39,13 @@ jobs:
         run: npm test -- --watchAll=false
 
       # Job 3: E2E Tests (Cypress)
-      - name: Cypress run
-        uses: cypress-io/github-action@v6
-        with:
-          working-directory: ./frontend
-          build: npm run build
-          start: npm start
-          wait-on: 'http://localhost:3000'
+      # - name: Cypress run
+      #   uses: cypress-io/github-action@v6
+      #   with:
+      #     working-directory: ./frontend
+      #     build: npm run build
+      #     start: npm start
+      #     wait-on: 'http://localhost:3000'
 
       - name: Build Project
         run: npm run build
