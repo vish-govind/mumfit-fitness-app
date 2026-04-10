@@ -9,7 +9,9 @@ router.use(authMiddleware);
 // GET /profile - Get current authenticated user's profile
 router.get('/', async (req, res) => {
   try {
-    const user = await User.findOne({ _id: req.user.userId });
+    const user = await User.findById(req.user.userId)
+      .select('username firstName lastName email bio');
+
     if (!user) return res.status(404).json({ error: 'User profile not found' });
     res.json(user);
   } catch (err) {
@@ -20,41 +22,25 @@ router.get('/', async (req, res) => {
 // POST /profile - Update current authenticated user's profile
 router.post('/', async (req, res) => {
   try {
-    const updatedUser = await User.findOneAndUpdate(
-      { _id: req.user.userId },
-      req.body,
-      { new: true }
-    );
+    const allowedFields = ['firstName', 'lastName', 'email', 'bio'];
+    const updates = {};
+
+    allowedFields.forEach((field) => {
+      if (req.body[field] !== undefined) {
+        updates[field] = req.body[field];
+      }
+    });
+
+    const updatedUser = await User.findByIdAndUpdate(
+      req.user.userId,
+      { $set: updates },
+      { new: true, runValidators: true }
+    ).select('username firstName lastName email bio');
+
     if (!updatedUser) return res.status(404).json({ error: 'User profile not found' });
     res.json(updatedUser);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
-
-// Keep legacy route for backwards compatibility
-router.get('/:userId', async (req, res) => {
-  try {
-    const user = await User.findById(req.params.userId);
-    if (!user) return res.status(404).json({ error: 'User not found' });
-    res.json(user);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-router.post('/:userId', async (req, res) => {
-  try {
-    const updatedUser = await User.findByIdAndUpdate(
-      req.params.userId,
-      req.body,
-      { new: true }
-    );
-    if (!updatedUser) return res.status(404).json({ error: 'User not found' });
-    res.json(updatedUser);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
 module.exports = router;

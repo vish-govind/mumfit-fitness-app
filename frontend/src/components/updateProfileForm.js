@@ -15,7 +15,7 @@ const UpdateProfileForm = ({ currentUser }) => {
     // Fetch profile data on mount
     const fetchProfile = async () => {
       try {
-        const data = await getProfile(currentUser);
+        const data = await getProfile();
         setFormData(data);
       } catch (error) {
         console.error('Failed to fetch profile');
@@ -32,7 +32,7 @@ const UpdateProfileForm = ({ currentUser }) => {
   const handleSave = async (e) => {
     e.preventDefault();
     try {
-      await updateProfile(formData, currentUser);
+      await updateProfile(formData);
       setSuccessMessage('Profile saved successfully!');
       console.log('Profile data:', formData);
     } catch (error) {

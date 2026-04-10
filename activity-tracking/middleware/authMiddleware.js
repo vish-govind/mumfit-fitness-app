@@ -1,18 +1,26 @@
-// Middleware to identify authenticated user from request
-// Extracts username from query parameter or header
-// Frontend passes username in the request (can be from session storage)
+const jwt = require('jsonwebtoken');
 
 const authMiddleware = (req, res, next) => {
-  // Get username from query params or headers
-  // In a real app, this would verify a JWT token or session
-  const userId = req.query.userId || req.headers['x-user-id'] || req.body.userId;
-  if (!userId) {
-    return res.status(401).json({ error: 'User not authenticated. Please provide user ID.' });
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({ error: 'Missing or invalid Authorization header.' });
   }
 
-  // Attach userId to request object for use in routes
-  req.user = { userId };
-  next();
+  const token = authHeader.split(' ')[1];
+  const jwtSecret = process.env.JWT_SECRET;
+
+  if (!jwtSecret) {
+    return res.status(500).json({ error: 'JWT secret not configured.' });
+  }
+
+  try {
+    const decoded = jwt.verify(token, jwtSecret);
+    req.user = { userId: decoded.sub };
+    next();
+  } catch (error) {
+    return res.status(401).json({ error: 'Invalid or expired token.' });
+  }
 };
 
 module.exports = authMiddleware;
