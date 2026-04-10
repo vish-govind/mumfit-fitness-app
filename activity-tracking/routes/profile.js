@@ -9,7 +9,7 @@ router.use(authMiddleware);
 // GET /profile - Get current authenticated user's profile
 router.get('/', async (req, res) => {
   try {
-    const user = await User.findOne({ username: req.user.username });
+    const user = await User.findOne({ _id: req.user.userId });
     if (!user) return res.status(404).json({ error: 'User profile not found' });
     res.json(user);
   } catch (err) {
@@ -21,7 +21,7 @@ router.get('/', async (req, res) => {
 router.post('/', async (req, res) => {
   try {
     const updatedUser = await User.findOneAndUpdate(
-      { username: req.user.username },
+      { _id: req.user.userId },
       req.body,
       { new: true }
     );

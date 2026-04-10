@@ -16,9 +16,9 @@ const api = axios.create({
 
 export const trackExercise = payload => api.post(`/exercises/add`, payload);
 
-export const getProfile = async (username) => {
+export const getProfile = async (userId) => {
     try {
-        const config = username ? { headers: { 'x-username': username } } : {};
+        const config = userId ? { headers: { 'x-user-id': userId } } : {};
         const response = await api.get(`/profile`, config);
         return response.data;
     } catch (error) {
@@ -27,9 +27,9 @@ export const getProfile = async (username) => {
     }
 };
 
-export const updateProfile = async (profileData, username) => {
+export const updateProfile = async (profileData, userId) => {
     try {
-        const config = username ? { headers: { 'x-username': username } } : {};
+        const config = userId ? { headers: { 'x-user-id': userId } } : {};
         const response = await api.post(`/profile`, profileData, config);
         return response.data;
     } catch (error) {
