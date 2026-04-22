@@ -18,7 +18,10 @@ const Login = ({ onLogin }) => {
       });
 
       if (response.status === 200) {
-        onLogin(username);
+        localStorage.setItem('authToken', response.data.token);
+        localStorage.setItem('userId', response.data.userId);
+        localStorage.setItem('username', response.data.username || username);
+        onLogin(response.data.username || username);
       } else {
         setError('Invalid credentials');
       }
