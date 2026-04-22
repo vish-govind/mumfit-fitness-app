@@ -14,38 +14,12 @@ const api = axios.create({
     baseURL
 });
 
-api.interceptors.request.use((config) => {
-    const token = localStorage.getItem('authToken');
-
-    if (token) {
-        config.headers = {
-            ...config.headers,
-            Authorization: `Bearer ${token}`
-        };
-    }
-
-    return config;
-});
-
-api.interceptors.response.use(
-    (response) => response,
-    (error) => {
-        if (error.response && error.response.status === 401) {
-            localStorage.removeItem('authToken');
-            localStorage.removeItem('userId');
-            localStorage.removeItem('username');
-            window.location.href = '/login';
-        }
-
-        return Promise.reject(error);
-    }
-);
-
 export const trackExercise = payload => api.post(`/exercises/add`, payload);
 
-export const getProfile = async () => {
+export const getProfile = async (username) => {
     try {
-        const response = await api.get(`/profile`);
+        const config = username ? { headers: { 'x-username': username } } : {};
+        const response = await api.get(`/profile`, config);
         return response.data;
     } catch (error) {
         console.error('Error fetching profile:', error);
@@ -53,9 +27,10 @@ export const getProfile = async () => {
     }
 };
 
-export const updateProfile = async (profileData) => {
+export const updateProfile = async (profileData, username) => {
     try {
-        const response = await api.post(`/profile`, profileData);
+        const config = username ? { headers: { 'x-username': username } } : {};
+        const response = await api.post(`/profile`, profileData, config);
         return response.data;
     } catch (error) {
         console.error('Error updating profile:', error);
