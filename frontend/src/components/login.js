@@ -2,17 +2,10 @@ import React, { useState } from 'react';
 import { Button, Form, Alert } from 'react-bootstrap';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
+import { getServiceUrl } from '../utils/getServiceUrl';
 
 function getAuthUrl() {
-  if (process.env.REACT_APP_AUTH_URL) {
-    return process.env.REACT_APP_AUTH_URL;
-  }
-
-  if (process.env.CODESPACES === 'true') {
-    return `https://${process.env.CODESPACE_NAME}-8080.app.github.dev`;
-  }
-
-  return 'http://localhost:8080';
+  return getServiceUrl(8080, process.env.REACT_APP_AUTH_URL);
 }
 
 const Login = ({ onLogin }) => {
@@ -39,7 +32,8 @@ const Login = ({ onLogin }) => {
         setError('Invalid credentials');
       }
     } catch (err) {
-      setError('Failed to login');
+      const backendMessage = err.response?.data;
+      setError(typeof backendMessage === 'string' ? backendMessage : 'Failed to login');
     }
 };
 

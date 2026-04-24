@@ -1,11 +1,8 @@
 import axios from 'axios';
+import { getServiceUrl } from './utils/getServiceUrl';
 
 function getUrl() {
-    if (process.env.CODESPACES === "true") {
-        return `https://${process.env.CODESPACE_NAME}-5300.app.github.dev`;
-    } else {
-        return `http://localhost:5300`;
-    }
+    return getServiceUrl(5300, process.env.REACT_APP_API_URL);
 }
 
 const baseURL = getUrl();
