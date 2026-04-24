@@ -179,12 +179,4 @@ CI failed during frontend build because warnings are treated as errors in CI (`p
 - Keeps effect dependencies explicit and stable.
 - Prevents CI failure on warning-as-error settings.
 
-### Note
-This fix exists in this branch and should be merged to `main` if not already present.
 
----
-
-## 6) Recommended Follow-Up
-- Merge this branch via PR with this runbook attached.
-- Keep a team page in Confluence and link this document.
-- Add a short `.env.example` for local setup consistency.
