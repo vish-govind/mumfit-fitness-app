@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+import { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import './App.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -16,20 +17,7 @@ function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [currentUser, setCurrentUser] = useState('');
 
-  useEffect(() => {
-    const token = localStorage.getItem('authToken');
-    const savedUsername = localStorage.getItem('username');
-
-    if (token) {
-      setIsLoggedIn(true);
-      setCurrentUser(savedUsername || '');
-    }
-  }, []);
-
   const handleLogout = () => {
-    localStorage.removeItem('authToken');
-    localStorage.removeItem('userId');
-    localStorage.removeItem('username');
     setIsLoggedIn(false);
     setCurrentUser('');
   };
