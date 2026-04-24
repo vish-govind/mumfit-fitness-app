@@ -8,9 +8,10 @@ const authMiddleware = (req, res, next) => {
   }
 
   const token = authHeader.split(' ')[1];
-  const jwtSecret = process.env.JWT_SECRET;
+  const isProduction = process.env.NODE_ENV === 'production';
+  const jwtSecret = process.env.JWT_SECRET || 'local_dev_jwt_secret_change_me_1234567890';
 
-  if (!jwtSecret) {
+  if (isProduction && !process.env.JWT_SECRET) {
     return res.status(500).json({ error: 'JWT secret not configured.' });
   }
 

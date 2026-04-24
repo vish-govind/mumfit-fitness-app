@@ -3,7 +3,20 @@ import { Button, Form, Alert } from 'react-bootstrap';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
 
+function getAuthUrl() {
+  if (process.env.REACT_APP_AUTH_URL) {
+    return process.env.REACT_APP_AUTH_URL;
+  }
+
+  if (process.env.CODESPACES === 'true') {
+    return `https://${process.env.CODESPACE_NAME}-8080.app.github.dev`;
+  }
+
+  return 'http://localhost:8080';
+}
+
 const Login = ({ onLogin }) => {
+  const authBaseUrl = getAuthUrl();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -12,7 +25,7 @@ const Login = ({ onLogin }) => {
     e.preventDefault();
 
     try {
-      const response = await axios.post('http://localhost:8080/api/auth/login', {
+      const response = await axios.post(`${authBaseUrl}/api/auth/login`, {
         username,
         password,
       });
