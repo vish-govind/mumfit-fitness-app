@@ -1,0 +1,101 @@
+:root {
+  --date-header-surface: #FFFFFF;
+  --date-header-border: #EDE1E6;
+  --date-header-accent: #E942A2;
+  --date-header-text: #6D5F65;
+  --date-header-row-hover: #FDF6F9;
+}
+
+.date-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--date-header-surface);
+  border-bottom: 1px solid var(--date-header-border);
+  padding: 14px 16px;
+  margin: -10px -10px 24px;
+  text-align: center;
+}
+
+/* react-datepicker wraps the customInput in this div; let it inherit
+   the parent's text-align so the trigger sits in the centre. */
+.date-header .react-datepicker-wrapper {
+  display: inline-block;
+}
+
+.date-header__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--date-header-text);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.date-header__trigger:hover {
+  background-color: var(--date-header-row-hover);
+}
+
+.date-header__trigger:focus-visible {
+  outline: none;
+  border-color: var(--date-header-accent);
+  background-color: var(--date-header-row-hover);
+}
+
+.date-header__icon {
+  color: var(--date-header-accent) !important;
+  font-size: 22px !important;
+}
+
+.date-header__label {
+  color: var(--date-header-text);
+}
+
+.date-header__chevron {
+  color: var(--date-header-text) !important;
+  font-size: 22px !important;
+}
+
+/* Theme the react-datepicker popup to match the design tokens */
+.react-datepicker {
+  font-family: inherit;
+  border: 1px solid var(--date-header-border);
+  border-radius: 8px;
+  color: var(--date-header-text);
+}
+
+.react-datepicker__header {
+  background-color: var(--date-header-surface);
+  border-bottom: 1px solid var(--date-header-border);
+}
+
+.react-datepicker__current-month,
+.react-datepicker__day-name,
+.react-datepicker__day {
+  color: var(--date-header-text);
+}
+
+.react-datepicker__day:hover {
+  background-color: var(--date-header-row-hover);
+  color: var(--date-header-text);
+}
+
+.react-datepicker__day--selected,
+.react-datepicker__day--selected:hover,
+.react-datepicker__day--keyboard-selected,
+.react-datepicker__day--keyboard-selected:hover {
+  background-color: var(--date-header-accent);
+  color: #FFFFFF;
+}
+
+.react-datepicker__navigation-icon::before {
+  border-color: var(--date-header-text);
+}
