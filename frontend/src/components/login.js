@@ -2,8 +2,14 @@ import React, { useState } from 'react';
 import { Button, Form, Alert } from 'react-bootstrap';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
+import { getServiceUrl } from '../utils/getServiceUrl';
+
+function getAuthUrl() {
+  return getServiceUrl(8080, process.env.REACT_APP_AUTH_URL);
+}
 
 const Login = ({ onLogin }) => {
+  const authBaseUrl = getAuthUrl();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -12,18 +18,22 @@ const Login = ({ onLogin }) => {
     e.preventDefault();
 
     try {
-      const response = await axios.post('http://localhost:8080/api/auth/login', {
+      const response = await axios.post(`${authBaseUrl}/api/auth/login`, {
         username,
         password,
       });
 
       if (response.status === 200) {
+        localStorage.setItem('authToken', response.data.token);
+        localStorage.setItem('userId', response.data.userId);
+        localStorage.setItem('username', response.data.username || username);
         onLogin(username);
       } else {
         setError('Invalid credentials');
       }
     } catch (err) {
-      setError('Failed to login');
+      const backendMessage = err.response?.data;
+      setError(typeof backendMessage === 'string' ? backendMessage : 'Failed to login');
     }
 };
 

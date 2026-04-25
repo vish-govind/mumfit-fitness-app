@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { Button } from 'react-bootstrap';
 import moment from 'moment';
@@ -9,7 +9,7 @@ const Journal = ({ currentUser }) => {
   const [endDate, setEndDate] = useState(moment().endOf('week').toDate());
   const [exercises, setExercises] = useState([]);
 
-  const fetchExercises = async () => {
+  const fetchExercises = useCallback(async () => {
     try {
       const url = `http://localhost:5050/stats/weekly/?user=${currentUser}&start=${moment(startDate).format('YYYY-MM-DD')}&end=${moment(endDate).format('YYYY-MM-DD')}`;
       const response = await axios.get(url);
@@ -23,11 +23,11 @@ const Journal = ({ currentUser }) => {
     } catch (error) {
       console.error('Failed to fetch exercises', error);
     }
-  };
+  }, [currentUser, startDate, endDate]);
 
   useEffect(() => {
     fetchExercises();
-  }, [currentUser, startDate, endDate]);
+  }, [fetchExercises]);
 
   const goToPreviousWeek = () => {
     setStartDate(moment(startDate).subtract(1, 'weeks').startOf('week').toDate());

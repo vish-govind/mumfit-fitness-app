@@ -15,6 +15,7 @@ services:
       dockerfile: Dockerfile
     environment:
       - NODE_ENV=development
+      - JWT_SECRET=local_dev_jwt_secret_change_me_1234567890
     ports:
       - "5300:5300"
     depends_on:
@@ -43,6 +44,7 @@ services:
     environment:
       - SPRING_DATA_MONGODB_DATABASE=test
       - SPRING_DATA_MONGODB_URI=mongodb://root:cfgmla23@mongodb:27017
+      - JWT_SECRET=local_dev_jwt_secret_change_me_1234567890
     ports:
       - "8080:8080"
     depends_on:
