@@ -6,11 +6,37 @@ const authMiddleware = require('../middleware/authMiddleware');
 // Apply auth middleware to all profile routes
 router.use(authMiddleware);
 
+async function findProfileForAuthenticatedUser(req) {
+  let user = await User.findOne({ authUserId: req.user.userId });
+
+  if (!user && req.user.username) {
+    user = await User.findOne({ username: req.user.username });
+  }
+
+  if (!user) {
+    user = await User.create({
+      authUserId: req.user.userId,
+      username: req.user.username || req.user.userId,
+      firstName: '',
+      lastName: '',
+      email: '',
+      bio: ''
+    });
+  } else if (!user.authUserId) {
+    user.authUserId = req.user.userId;
+    if (!user.username && req.user.username) {
+      user.username = req.user.username;
+    }
+    await user.save();
+  }
+
+  return user;
+}
+
 // GET /profile - Get current authenticated user's profile
 router.get('/', async (req, res) => {
   try {
-    const user = await User.findOne({ username: req.user.username });
-    if (!user) return res.status(404).json({ error: 'User profile not found' });
+    const user = await findProfileForAuthenticatedUser(req);
     res.json(user);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -21,11 +47,19 @@ router.get('/', async (req, res) => {
 router.post('/', async (req, res) => {
   try {
     const updatedUser = await User.findOneAndUpdate(
-      { username: req.user.username },
-      req.body,
-      { new: true }
+      { $or: [{ authUserId: req.user.userId }, { username: req.user.username }] },
+      {
+        $set: {
+          authUserId: req.user.userId,
+          username: req.user.username || req.user.userId,
+          firstName: req.body.firstName ?? '',
+          lastName: req.body.lastName ?? '',
+          email: req.body.email ?? '',
+          bio: req.body.bio ?? ''
+        }
+      },
+      { new: true, upsert: true, runValidators: true }
     );
-    if (!updatedUser) return res.status(404).json({ error: 'User profile not found' });
     res.json(updatedUser);
   } catch (err) {
     res.status(500).json({ error: err.message });
