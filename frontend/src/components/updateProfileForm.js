@@ -4,7 +4,7 @@ import './updateProfileForm.css';
 import React, { useState, useEffect } from 'react';
 import { getProfile, updateProfile } from '../api';
 
-const validateEmail = (email) => {
+const validateEmailFormat = (email) => {
   const re = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
   return re.test(String(email).toLowerCase().trim());
 };
@@ -16,6 +16,7 @@ const UpdateProfileForm = ({ currentUser }) => {
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [emailError, setEmailError] = useState('');
+  const [emailValid, setEmailValid] = useState(false);
 
   useEffect(() => {
     // Fetch profile data on mount
@@ -23,6 +24,7 @@ const UpdateProfileForm = ({ currentUser }) => {
       try {
         const data = await getProfile(currentUser);
         setFormData(data);
+        if (data.email) setEmailValid(validateEmailFormat(data.email));
       } catch (error) {
         console.error('Failed to fetch profile');
       }
@@ -35,8 +37,17 @@ const UpdateProfileForm = ({ currentUser }) => {
     setFormData(prev => ({ ...prev, [name]: value }));
 
     if (name === 'email') {
-      setEmailError('');
       setError('');
+      if (!value) {
+        setEmailError('');
+        setEmailValid(false);
+      } else if (!validateEmailFormat(value)) {
+        setEmailError('Please enter a valid email address (e.g., name@example.com).');
+        setEmailValid(false);
+      } else {
+        setEmailError('');
+        setEmailValid(true);
+      }
     }
   };
 
@@ -44,8 +55,9 @@ const UpdateProfileForm = ({ currentUser }) => {
     e.preventDefault();
 
     const normalizedEmail = formData.email.trim();
-    if (!validateEmail(normalizedEmail)) {
-      setEmailError('Enter a valid email address, for example name@gmail.com.');
+    if (!validateEmailFormat(normalizedEmail)) {
+      setEmailError('Please enter a valid email address (e.g., name@example.com).');
+      setEmailValid(false);
       setError('');
       setSuccessMessage('');
       return;
@@ -56,11 +68,11 @@ const UpdateProfileForm = ({ currentUser }) => {
       setEmailError('');
       setError('');
       setSuccessMessage('Profile saved successfully!');
-      console.log('Profile data:', { ...formData, email: normalizedEmail });
     } catch (error) {
       console.error('Error saving profile:', error);
       setEmailError('');
-      setError(error.response?.data?.message || 'Error saving profile');
+      setEmailValid(false);
+      setError(error.response?.data?.message || error.response?.data?.error || 'Error saving profile');
       setSuccessMessage('');
     }
   };
@@ -89,9 +101,19 @@ const UpdateProfileForm = ({ currentUser }) => {
           {/* Email */}
           <div className="figma-field">
             <label>Email Address</label>
-            <input type="email" name="email" className="figma-input" placeholder="jane@example.com" value={formData.email} onChange={handleChange} />
-            {emailError && <div style={{ color: 'red', marginTop: '6px' }}>{emailError}</div>}
-            {error && <div style={{ color: 'red', marginTop: '6px' }}>{error}</div>}
+            <div className="email-input-wrapper">
+              <input
+                type="email"
+                name="email"
+                className={`figma-input${emailError ? ' input-error' : emailValid ? ' input-success' : ''}`}
+                placeholder="jane@example.com"
+                value={formData.email}
+                onChange={handleChange}
+              />
+              {emailValid && !emailError && <span className="email-checkmark">✔</span>}
+            </div>
+            {emailError && <div className="email-error-msg">{emailError}</div>}
+            {error && <div className="email-error-msg">{error}</div>}
           </div>
 
           {/* Bio */}
