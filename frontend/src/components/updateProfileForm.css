@@ -108,3 +108,43 @@
     gap: 24px;
   }
 }
+
+/* Email input wrapper for checkmark positioning */
+.email-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.email-input-wrapper .figma-input {
+  padding-right: 40px !important;
+}
+
+/* Error state */
+.figma-input.input-error {
+  border-color: #e53935 !important;
+  background-color: #fff8f8 !important;
+}
+
+/* Success state */
+.figma-input.input-success {
+  border-color: #43a047 !important;
+  background-color: #f6fff6 !important;
+}
+
+/* Green checkmark inside the input */
+.email-checkmark {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #43a047;
+  font-size: 16px;
+  pointer-events: none;
+}
+
+/* Inline error message */
+.email-error-msg {
+  color: #e53935;
+  font-size: 12px;
+  margin-top: 6px;
+}
