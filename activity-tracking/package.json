@@ -17,6 +17,8 @@
         "supertest": "^6.3.3"
     },
     "scripts": {
+        "start": "node server.js",
+        "dev": "node server.js",
         "test": "jest",
         "cy:open": "cypress open",
         "cy:run": "cypress run --config-file ./cypress/cypress.config.js"

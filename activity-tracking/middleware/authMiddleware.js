@@ -8,15 +8,16 @@ const authMiddleware = (req, res, next) => {
   }
 
   const token = authHeader.split(' ')[1];
-  const jwtSecret = process.env.JWT_SECRET;
+  const isProduction = process.env.NODE_ENV === 'production';
+  const jwtSecret = process.env.JWT_SECRET || 'local_dev_jwt_secret_change_me_1234567890';
 
-  if (!jwtSecret) {
+  if (isProduction && !process.env.JWT_SECRET) {
     return res.status(500).json({ error: 'JWT secret not configured.' });
   }
 
   try {
     const decoded = jwt.verify(token, jwtSecret);
-    req.user = { userId: decoded.sub };
+    req.user = { userId: decoded.sub, username: decoded.username || null };
     next();
   } catch (error) {
     return res.status(401).json({ error: 'Invalid or expired token.' });

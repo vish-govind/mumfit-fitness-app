@@ -39,8 +39,9 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> authenticateUser(@RequestBody User user) {
         User existingUser = userRepository.findByUsername(user.getUsername());
+
         if (existingUser != null && passwordEncoder.matches(user.getPassword(), existingUser.getPassword())) {
-            String token = jwtTokenProvider.generateToken(existingUser.getId());
+            String token = jwtTokenProvider.generateToken(existingUser.getId(), existingUser.getUsername());
 
             Map<String, String> response = new HashMap<>();
             response.put("token", token);

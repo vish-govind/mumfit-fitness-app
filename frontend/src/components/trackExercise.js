@@ -8,8 +8,7 @@ import BikeIcon from '@material-ui/icons/DirectionsBike';
 import PoolIcon from '@material-ui/icons/Pool';
 import FitnessCenterIcon from '@material-ui/icons/FitnessCenter';
 import OtherIcon from '@material-ui/icons/HelpOutline';
-import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
+import DateHeader from './DateHeader';
 
 const TrackExercise = ({ currentUser }) => {
   const [state, setState] = useState({
@@ -49,17 +48,12 @@ const TrackExercise = ({ currentUser }) => {
 
   return (
     <div>
+      <DateHeader
+        selectedDate={state.date}
+        onChange={(date) => setState({ ...state, date })}
+      />
       <h3>Track exercise</h3>
       <Form onSubmit={onSubmit} style={{ maxWidth: '400px', margin: 'auto' }}>
-
-        <Form.Group controlId="formDate" className="form-margin">
-          <Form.Label>Date:</Form.Label>
-          <DatePicker
-            selected={state.date}
-            onChange={(date) => setState({ ...state, date })}
-            dateFormat="yyyy/MM/dd"
-          />
-        </Form.Group>
         <div style={{ marginBottom: '20px' }}>
           <IconButton color={state.exerciseType === 'Running' ? "primary" : "default"} onClick={() => setState({ ...state, exerciseType: 'Running' })}>
             <DirectionsRunIcon fontSize="large" />

@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Button, Form, Alert } from 'react-bootstrap';
 import axios from 'axios';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { getServiceUrl } from '../utils/getServiceUrl';
 
-const Signup = ({ onSignup }) => {
+const Signup = () => {
   const [formData, setFormData] = useState({ username: '', password: '' });
   const [error, setError] = useState('');
+  const navigate = useNavigate();
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -18,11 +20,12 @@ const Signup = ({ onSignup }) => {
     setError('');
 
     try {
-        const response = await axios.post('http://localhost:8080/api/auth/signup', formData);
+      const authBaseUrl = getServiceUrl(8080, process.env.REACT_APP_AUTH_URL);
+      const response = await axios.post(`${authBaseUrl}/api/auth/signup`, formData);
 
         if (response.data === 'User registered successfully!') {
             console.log('User registered successfully');
-            onSignup(formData.username); 
+        navigate('/login');
         } else {
             setError(response.data);
         }
