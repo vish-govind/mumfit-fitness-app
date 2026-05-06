@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { Button, Modal, Toast, ToastContainer } from 'react-bootstrap';
 import './App.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import NavbarComponent from './components/navbar';
@@ -16,6 +17,8 @@ import logo from './img/CFG_logo.png'; // Update the path to your logo file
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [currentUser, setCurrentUser] = useState('');
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [showLogoutToast, setShowLogoutToast] = useState(false);
 
   useEffect(() => {
     const token = localStorage.getItem('authToken');
@@ -27,12 +30,22 @@ function App() {
     }
   }, []);
 
-  const handleLogout = () => {
+  const handleLogoutRequest = () => {
+    setShowLogoutModal(true);
+  };
+
+  const handleLogoutCancel = () => {
+    setShowLogoutModal(false);
+  };
+
+  const handleLogoutConfirm = () => {
     localStorage.removeItem('authToken');
     localStorage.removeItem('userId');
     localStorage.removeItem('username');
     setIsLoggedIn(false);
     setCurrentUser('');
+    setShowLogoutModal(false);
+    setShowLogoutToast(true);
   };
 
   const handleLogin = (username) => {
@@ -48,7 +61,52 @@ function App() {
           <img src={logo} alt="CFG Fitness App Logo" id="appLogo" />
         </div>
 
-        {isLoggedIn && <NavbarComponent onLogout={handleLogout} />}
+        {isLoggedIn && <NavbarComponent onLogout={handleLogoutRequest} />}
+
+        <Modal
+          show={showLogoutModal}
+          onHide={handleLogoutCancel}
+          centered
+          className="logout-modal"
+          aria-labelledby="logout-confirmation-title"
+          aria-describedby="logout-confirmation-description"
+        >
+          <Modal.Header closeButton className="logout-modal__header">
+            <Modal.Title id="logout-confirmation-title" className="logout-modal__title">Log Out?</Modal.Title>
+          </Modal.Header>
+          <Modal.Body id="logout-confirmation-description" className="logout-modal__body">
+            Are you sure you want to log out? Any unsaved changes may be lost.
+          </Modal.Body>
+          <Modal.Footer className="logout-modal__footer">
+            <Button
+              variant="outline-secondary"
+              className="logout-modal__cancel"
+              onClick={handleLogoutCancel}
+            >
+              Stay Logged In
+            </Button>
+            <Button
+              variant="danger"
+              className="logout-modal__confirm"
+              onClick={handleLogoutConfirm}
+              autoFocus
+            >
+              Log Out
+            </Button>
+          </Modal.Footer>
+        </Modal>
+
+        <ToastContainer position="top-center" className="logout-toast-container">
+          <Toast
+            show={showLogoutToast}
+            onClose={() => setShowLogoutToast(false)}
+            delay={3000}
+            autohide
+            className="logout-toast"
+          >
+            <Toast.Body className="logout-toast-body">Successfully logged out</Toast.Body>
+          </Toast>
+        </ToastContainer>
 
         <div className="componentContainer">
           <Routes>
