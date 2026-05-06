@@ -203,11 +203,15 @@
 
 .bmi-center-text {
   position: absolute;
+
   top: 63%;
-  left: 50%;
+  left: 48%;
+
   transform: translate(-50%, -50%);
+
   text-align: center;
-  width: 100%;
+
+  width: 220px;
 }
 
 .bmi-center-text h2 {
