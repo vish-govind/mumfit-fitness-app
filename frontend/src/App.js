@@ -10,6 +10,7 @@ import Login from './components/login';
 import Signup from './components/signup';
 import Journal from './components/journal';
 import Profile from './components/profile';
+import BMIPage from './components/bmi/BMIPage';
 import logo from './img/CFG_logo.png'; // Update the path to your logo file
 
 function App() {
@@ -56,6 +57,7 @@ function App() {
               setIsLoggedIn(true);
               setCurrentUser(username);
             }} />} />
+            <Route path="/bmi" element={isLoggedIn ? <BMIPage currentUser={currentUser} /> : <Navigate to="/login" />} />
             <Route path="/profile" element={isLoggedIn ? <Profile currentUser={currentUser} /> : <Navigate to="/login" />} />
             <Route path="/trackExercise" element={isLoggedIn ? <TrackExercise currentUser={currentUser} /> : <Navigate to="/login" />} />
             <Route path="/statistics" element={isLoggedIn ? <Statistics currentUser={currentUser} /> : <Navigate to="/login" />} />
