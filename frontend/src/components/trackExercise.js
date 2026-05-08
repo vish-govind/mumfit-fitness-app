@@ -2,13 +2,8 @@ import React, { useState } from 'react';
 import { Button, Form } from 'react-bootstrap';
 import { trackExercise } from '../api';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import IconButton from '@material-ui/core/IconButton';
-import DirectionsRunIcon from '@material-ui/icons/DirectionsRun';
-import BikeIcon from '@material-ui/icons/DirectionsBike';
-import PoolIcon from '@material-ui/icons/Pool';
-import FitnessCenterIcon from '@material-ui/icons/FitnessCenter';
-import OtherIcon from '@material-ui/icons/HelpOutline';
 import DateHeader from './DateHeader';
+import ActivityGrid from './ActivityGrid';
 
 const TrackExercise = ({ currentUser }) => {
   const [state, setState] = useState({
@@ -52,25 +47,15 @@ const TrackExercise = ({ currentUser }) => {
         selectedDate={state.date}
         onChange={(date) => setState({ ...state, date })}
       />
-      <h3>Track exercise</h3>
-      <Form onSubmit={onSubmit} style={{ maxWidth: '400px', margin: 'auto' }}>
-        <div style={{ marginBottom: '20px' }}>
-          <IconButton color={state.exerciseType === 'Running' ? "primary" : "default"} onClick={() => setState({ ...state, exerciseType: 'Running' })}>
-            <DirectionsRunIcon fontSize="large" />
-          </IconButton>
-          <IconButton color={state.exerciseType === 'Cycling' ? "primary" : "default"} onClick={() => setState({ ...state, exerciseType: 'Cycling' })}>
-            <BikeIcon fontSize="large" />
-          </IconButton>
-          <IconButton color={state.exerciseType === 'Swimming' ? "primary" : "default"} onClick={() => setState({ ...state, exerciseType: 'Swimming' })}>
-            <PoolIcon fontSize="large" />
-          </IconButton>
-          <IconButton color={state.exerciseType === 'Gym' ? "primary" : "default"} onClick={() => setState({ ...state, exerciseType: 'Gym' })}>
-            <FitnessCenterIcon fontSize="large" />
-          </IconButton>
-          <IconButton color={state.exerciseType === 'Other' ? "primary" : "default"} onClick={() => setState({ ...state, exerciseType: 'Other' })}>
-            <OtherIcon fontSize="large" />
-          </IconButton>
-        </div>
+      <p className="track-exercise__prompt">
+        Every movement matters. What did you do today?
+      </p>
+      <Form onSubmit={onSubmit} style={{ maxWidth: '600px', margin: 'auto' }}>
+        <h4 className="activity-grid-heading">Choose Activity</h4>
+        <ActivityGrid
+          selectedId={state.exerciseType}
+          onSelect={(id) => setState({ ...state, exerciseType: id })}
+        />
         <Form.Group controlId="description" style={{ marginBottom: '20px' }}>
           <Form.Label>Description:</Form.Label>
           <Form.Control

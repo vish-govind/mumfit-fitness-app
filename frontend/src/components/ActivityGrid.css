@@ -1,0 +1,103 @@
+:root {
+  --activity-card-surface: #FFFFFF;
+  --activity-card-border: #EDE1E6;
+  --activity-card-ring: #E942A2;
+  --activity-card-title: #31252A;
+  --activity-card-subtitle: #6D5F65;
+}
+
+.activity-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+  margin: 0 auto 24px;
+}
+
+.activity-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 12px;
+  background-color: var(--activity-card-surface);
+  border: 2px solid transparent;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: center;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.05s ease;
+  min-height: 120px;
+}
+
+.activity-card:hover {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.activity-card:focus-visible {
+  outline: none;
+  border-color: var(--activity-card-ring);
+}
+
+.activity-card:active {
+  transform: scale(0.98);
+}
+
+.activity-card--selected {
+  border-color: var(--activity-card-ring);
+  box-shadow: 0 0 0 1px var(--activity-card-ring);
+}
+
+.activity-card__icon {
+  display: block;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 4px;
+}
+
+.activity-card__title {
+  color: var(--activity-card-title);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.activity-card__subtitle {
+  color: var(--activity-card-subtitle);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+/* Section heading shown above the grid */
+.activity-grid-heading {
+  text-align: left;
+  color: var(--activity-card-title);
+  font-size: 15px;
+  font-weight: 600;
+  margin: 16px 4px 12px;
+}
+
+/* Responsive — collapse to 2 columns on narrow viewports */
+@media (max-width: 540px) {
+  .activity-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .activity-card {
+    padding: 16px 8px;
+    min-height: 110px;
+  }
+
+  .activity-card__title {
+    font-size: 14px;
+  }
+
+  .activity-card__subtitle {
+    font-size: 12px;
+  }
+}

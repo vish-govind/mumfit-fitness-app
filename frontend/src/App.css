@@ -70,6 +70,13 @@ p.successMessage {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
+.track-exercise__prompt {
+  text-align: center;
+  color: #6D5F65;
+  font-size: 16px;
+  margin: 8px 0 24px;
+}
+
 .btn-primary {
   background-color: #F54996 !important;
   border-color: #F54996ff !important;
