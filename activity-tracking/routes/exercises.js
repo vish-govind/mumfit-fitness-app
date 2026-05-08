@@ -17,7 +17,19 @@ router.get('/', async (req, res) => {
 router.post('/add', async (req, res) => {
   console.log(req.body)
   try {
-    const { username, exerciseType, description, duration, date } = req.body;
+    const {
+      username,
+      exerciseType,
+      description,
+      duration,
+      date,
+      mood,
+      withBaby,
+    } = req.body;
+
+    // Treat an empty mood string as "no mood selected" so the optional
+    // enum field doesn't trigger validation when the client sends "".
+    const normalisedMood = mood === '' ? undefined : mood;
 
     const newExercise = new Exercise({
       username,
@@ -25,10 +37,12 @@ router.post('/add', async (req, res) => {
       description,
       duration: Number(duration),
       date: Date.parse(date),
+      mood: normalisedMood,
+      withBaby,
     });
 
     await newExercise.save();
-    res.json({ message: 'Exercise added!' });
+    res.status(201).json({ message: 'Exercise added!', exercise: newExercise });
   } catch (error) {
     res.status(400).json({ error: 'Error: ' + error.message });
   }
@@ -65,25 +79,35 @@ router.delete('/:id', async (req, res) => {
 // PUT: Update an exercise by ID
 router.put('/update/:id', async (req, res) => {
     try {
-      const { username, description, duration, date } = req.body;
-  
-      if (!username || !description || !duration || !date) {
+      const {
+        username,
+        exerciseType,
+        description,
+        duration,
+        date,
+        mood,
+        withBaby,
+      } = req.body;
+
+      if (!username || !exerciseType || !description || !duration || !date) {
         res.status(400).json({ error: 'All fields are required' });
         return;
       }
-  
+
       const exercise = await Exercise.findById(req.params.id);
       if (!exercise) {
         res.status(404).json({ error: 'Exercise not found' });
         return;
       }
-  
+
       exercise.username = username;
       exercise.exerciseType = exerciseType;
       exercise.description = description;
       exercise.duration = Number(duration);
       exercise.date = new Date(date);
-  
+      if (mood !== undefined) exercise.mood = mood === '' ? undefined : mood;
+      if (withBaby !== undefined) exercise.withBaby = withBaby;
+
       await exercise.save();
       res.json({ message: 'Exercise updated!', exercise });
     } catch (error) {

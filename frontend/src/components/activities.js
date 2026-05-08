@@ -8,46 +8,45 @@ import otherIcon from '../assets/activity-icons/other.png';
 /*
  * Central activity catalog — single source of truth for the Activity Grid.
  *
- * `id` is sent to the backend as `exerciseType`. Backend enum will be widened
- * to accept these values via SCRUM-40 / SCRUM-41. Until then, submission will
- * fail validation, but the grid UI works in isolation.
+ * `id` is sent to the backend as `exerciseType` and must match the enum in
+ * activity-tracking/models/exercise.model.js (lowercase / underscore).
  *
  * Icons are illustrated PNGs that already include their own circular background,
  * so the grid renders them directly without a coloured well.
  */
 export const ACTIVITIES = [
   {
-    id: 'Walking',
+    id: 'walking',
     label: 'Walking',
     subtitle: 'Gentle stroll',
     iconSrc: walkingIcon,
   },
   {
-    id: 'Mat Pilates',
+    id: 'mat_pilates',
     label: 'Mat Pilates',
     subtitle: 'Core work',
     iconSrc: matPilatesIcon,
   },
   {
-    id: 'Pelvic Floor',
+    id: 'pelvic_floor',
     label: 'Pelvic Floor',
     subtitle: 'Recovery',
     iconSrc: pelvicFloorIcon,
   },
   {
-    id: 'Stretching',
+    id: 'stretching',
     label: 'Stretching',
     subtitle: 'Flexibility',
     iconSrc: stretchingIcon,
   },
   {
-    id: 'Yoga',
+    id: 'yoga',
     label: 'Yoga',
     subtitle: 'Mind & body',
     iconSrc: yogaIcon,
   },
   {
-    id: 'Other',
+    id: 'other',
     label: 'Other',
     subtitle: 'Custom',
     iconSrc: otherIcon,

@@ -7,7 +7,7 @@ const exerciseSchema = new Schema(
     exerciseType: {
       type: String,
       required: true,
-      enum: ['Running', 'Cycling', 'Swimming', 'Gym', 'Other']
+      enum: ['walking', 'mat_pilates', 'pelvic_floor', 'stretching', 'yoga', 'other']
     },
     description: { type: String, required: false },
     duration: { 
@@ -20,6 +20,15 @@ const exerciseSchema = new Schema(
         min: [1, 'Duration should be positive.']
     },
     date: { type: Date, required: true },
+    mood: {
+      type: String,
+      required: false,
+      enum: ['energized', 'good', 'tired', 'pushing']
+    },
+    withBaby: {
+      type: Boolean,
+      default: false
+    },
   },
   { timestamps: true }
 );
