@@ -1,20 +1,20 @@
 /* BMIPage CSS */
 
 .bmi-container {
-  padding-top: 10px;
+  padding: 10px 10px;
 }
 
 .bmi-title {
   font-size: 18px;
-  font-weight: 500;
+  font-weight: 700;
   color: #2f2f2f;
   text-align: center;
-  letter-spacing: 0.1px;
+  letter-spacing: 0.4px;
 }
 
 .bmi-subtitle {
-  font-size: 13px;
-  color: #6b7280;
+  font-size: 14px;
+  color: #2f2f2f;
   text-align: center;
   letter-spacing: 0.4px;
   line-height: 1.5;
@@ -25,9 +25,9 @@
 .bmi-card {
   display: flex;
   justify-content: space-between;
-  padding: 20px;                     
+  padding: 20px;
   background: #fff;
-  border-radius: 20px;              
+  border-radius: 20px;
   margin: 25px auto;
   max-width: 700px;
   box-shadow: 0 8px 60px rgba(0, 0, 0, 0.08);
@@ -43,7 +43,7 @@
   display: flex;
   align-items: flex-start;
   gap: 11px;
- 
+
 }
 
 .bmi-icon {
@@ -66,16 +66,17 @@
 .bmi-heading {
   margin: 0;
   font-size: 18px;
-  font-weight: 500;
+  font-weight: 600;
   color: #2f2f2f;
-   text-align: left; 
+  text-align: left;
+  letter-spacing: 0.5px;
 }
 
 .bmi-subtext {
-  margin-top: 4px; 
-  font-size: 12px;
+  margin-top: 4px;
+  font-size: 13px;
   letter-spacing: 0.4px;
-  color: #6b7280;
+  color: #2f2f2f;
 }
 
 .bmi-inputs label {
@@ -119,10 +120,10 @@
 }
 
 .bmi-btn {
-  display: flex;                
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;                     
+  gap: 8px;
 
   width: 100%;
   padding: 12px;
@@ -191,7 +192,7 @@
 .bmi-gauge-card {
   background: #fff;
   border-radius: 5px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
 
   width: 100%;
   max-width: 360px;
@@ -223,7 +224,7 @@
 .bmi-center-text p {
   margin: 0;
   font-size: 18px;
-  
+
 }
 
 .bmi-range {
