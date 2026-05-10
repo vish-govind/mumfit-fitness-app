@@ -4,18 +4,28 @@ import { trackExercise } from '../api';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import DateHeader from './DateHeader';
 import ActivityGrid from './ActivityGrid';
+import DurationSelector from './DurationSelector';
+import WithBabyToggle from './WithBabyToggle';
+
+const isValidDuration = (value) =>
+  typeof value === 'number' && Number.isInteger(value) && value > 0;
 
 const TrackExercise = ({ currentUser }) => {
   const [state, setState] = useState({
     exerciseType: '',
-    description: '',
-    duration: 0,
+    duration: null,
+    withBaby: false,
     date: new Date(),
   });
   const [message, setMessage] = useState('');
 
   const onSubmit = async (e) => {
     e.preventDefault();
+
+    if (!isValidDuration(state.duration)) {
+      setMessage('Please choose a duration before logging your activity.');
+      return;
+    }
 
     const dataToSubmit = {
       username: currentUser,
@@ -28,8 +38,8 @@ const TrackExercise = ({ currentUser }) => {
 
       setState({
         exerciseType: '',
-        description: '',
-        duration: 0,
+        duration: null,
+        withBaby: false,
         date: new Date(),
       });
 
@@ -56,26 +66,19 @@ const TrackExercise = ({ currentUser }) => {
           selectedId={state.exerciseType}
           onSelect={(id) => setState({ ...state, exerciseType: id })}
         />
-        <Form.Group controlId="description" style={{ marginBottom: '20px' }}>
-          <Form.Label>Description:</Form.Label>
-          <Form.Control
-            as="textarea"
-            rows={3}
-            required
-            value={state.description}
-            onChange={(e) => setState({ ...state, description: e.target.value })}
-          />
-        </Form.Group>
-        <Form.Group controlId="duration" style={{ marginBottom: '40px' }}>
-          <Form.Label>Duration (in minutes):</Form.Label>
-          <Form.Control
-            type="number"
-            required
-            value={state.duration}
-            onChange={(e) => setState({ ...state, duration: e.target.value })}
-          />
-        </Form.Group>
-        <Button variant="success" type="submit">
+        <DurationSelector
+          value={state.duration}
+          onChange={(duration) => setState({ ...state, duration })}
+        />
+        <WithBabyToggle
+          value={state.withBaby}
+          onChange={(withBaby) => setState({ ...state, withBaby })}
+        />
+        <Button
+          variant="success"
+          type="submit"
+          disabled={!isValidDuration(state.duration)}
+        >
           Save activity
         </Button>
       </Form>

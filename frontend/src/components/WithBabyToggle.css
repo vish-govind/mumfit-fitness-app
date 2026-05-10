@@ -1,0 +1,119 @@
+:root {
+  --with-baby-bg: rgba(255, 225, 239, 0.3);
+  --with-baby-border: rgba(249, 144, 196, 0.3);
+  --with-baby-icon-bg: #F0E4E9;
+  --with-baby-icon-fg: #31252A;
+  --with-baby-title: #31252A;
+  --with-baby-helper: #6D5F65;
+  --with-baby-track-off: #F0E4E9;
+  --with-baby-track-on: #E942A2;
+  --with-baby-thumb: #FFFFFF;
+  --with-baby-focus-ring: #E942A2;
+}
+
+.with-baby {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  margin-bottom: 24px;
+  background-color: var(--with-baby-bg);
+  border: 1.5px dashed var(--with-baby-border);
+  border-radius: 16px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.with-baby__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--with-baby-icon-bg);
+  color: var(--with-baby-icon-fg);
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.with-baby__text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.with-baby__title {
+  color: var(--with-baby-title);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.with-baby__subtitle {
+  color: var(--with-baby-helper);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+/*
+ * Switch — built as a <button role="switch"> so it's keyboard-operable
+ * (Space / Enter) and screen readers announce on/off via aria-checked.
+ */
+.with-baby__switch {
+  appearance: none;
+  flex-shrink: 0;
+  position: relative;
+  width: 46px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 9999px;
+  background-color: var(--with-baby-track-off);
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.with-baby__switch:focus-visible {
+  outline: 2px solid var(--with-baby-focus-ring);
+  outline-offset: 2px;
+}
+
+.with-baby__switch--on {
+  background-color: var(--with-baby-track-on);
+}
+
+.with-baby__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: var(--with-baby-thumb);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  transition: transform 0.18s ease;
+}
+
+.with-baby__switch--on .with-baby__thumb {
+  transform: translateX(20px);
+}
+
+@media (max-width: 540px) {
+  .with-baby {
+    padding: 12px 14px;
+    gap: 12px;
+  }
+
+  .with-baby__title {
+    font-size: 14px;
+  }
+
+  .with-baby__subtitle {
+    font-size: 12px;
+  }
+}

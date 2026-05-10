@@ -1,0 +1,149 @@
+:root {
+  --duration-surface: #FFFFFF;
+  --duration-active-bg: #E942A2;
+  --duration-active-text: #FCFCFC;
+  --duration-label: #31252A;
+  --duration-helper: #6D5F65;
+  --duration-input-border: #EDE1E6;
+  --duration-input-text: #31252A;
+}
+
+.duration-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+  text-align: left;
+}
+
+.duration-selector__heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--duration-label);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.duration-selector__heading-icon {
+  color: var(--duration-helper);
+  font-size: 16px;
+}
+
+.duration-selector__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.duration-chip {
+  appearance: none;
+  border: none;
+  background-color: var(--duration-surface);
+  color: var(--duration-label);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 18px;
+  border-radius: 9999px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease,
+    transform 0.05s ease;
+}
+
+.duration-chip:hover {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.duration-chip:focus-visible {
+  outline: 2px solid var(--duration-active-bg);
+  outline-offset: 2px;
+}
+
+.duration-chip:active {
+  transform: scale(0.98);
+}
+
+.duration-chip--active,
+.duration-chip--active:hover {
+  background-color: var(--duration-active-bg);
+  color: var(--duration-active-text);
+  box-shadow: 0 2px 8px rgba(233, 66, 162, 0.25);
+}
+
+.duration-selector__custom {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+  color: var(--duration-helper);
+  font-size: 14px;
+}
+
+.duration-selector__custom-label {
+  margin: 0;
+  color: var(--duration-helper);
+}
+
+.duration-selector__custom-input {
+  width: 96px;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  border: 1px solid var(--duration-input-border);
+  background-color: var(--duration-surface);
+  color: var(--duration-input-text);
+  font: inherit;
+  text-align: left;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.duration-selector__custom-input::placeholder {
+  color: var(--duration-helper);
+}
+
+.duration-selector__custom-input:focus {
+  outline: none;
+  border-color: var(--duration-active-bg);
+  box-shadow: 0 0 0 3px rgba(233, 66, 162, 0.15);
+}
+
+.duration-selector__custom-input--invalid,
+.duration-selector__custom-input--invalid:focus {
+  border-color: #d63a8a;
+  box-shadow: 0 0 0 3px rgba(214, 58, 138, 0.15);
+}
+
+/* Strip the native number-spinner — it conflicts with the pill aesthetic. */
+.duration-selector__custom-input::-webkit-outer-spin-button,
+.duration-selector__custom-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.duration-selector__custom-input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.duration-selector__custom-suffix {
+  color: var(--duration-helper);
+}
+
+.duration-selector__error {
+  flex-basis: 100%;
+  color: #b3245f;
+  font-size: 12px;
+}
+
+@media (max-width: 540px) {
+  .duration-chip {
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+
+  .duration-selector__custom-input {
+    width: 84px;
+  }
+}
