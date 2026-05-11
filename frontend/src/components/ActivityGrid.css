@@ -81,23 +81,54 @@
   margin: 16px 4px 12px;
 }
 
-/* Responsive — collapse to 2 columns on narrow viewports */
+/* Responsive — keep 3 columns on mobile, just shrink the cards */
 @media (max-width: 540px) {
   .activity-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: 10px;
   }
 
   .activity-card {
-    padding: 16px 8px;
-    min-height: 110px;
+    padding: 12px 6px;
+    gap: 6px;
+    min-height: 96px;
+    border-radius: 12px;
+  }
+
+  .activity-card__icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 2px;
   }
 
   .activity-card__title {
-    font-size: 14px;
+    font-size: 13px;
   }
 
   .activity-card__subtitle {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 360px) {
+  .activity-grid {
+    gap: 8px;
+  }
+
+  .activity-card {
+    padding: 10px 4px;
+    min-height: 88px;
+  }
+
+  .activity-card__icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .activity-card__title {
     font-size: 12px;
+  }
+
+  .activity-card__subtitle {
+    font-size: 10px;
   }
 }
