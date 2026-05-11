@@ -162,3 +162,68 @@
     text-align: left;
     margin: 12px;
 }
+
+/* MOBILE VIEW */
+
+@media screen and (max-width: 768px) {
+
+    .daily-title {
+        font-size: 20px;
+        margin: 0 10px 6px;
+    }
+
+    .daily-subtitle {
+        margin: 0 10px 18px;
+        line-height: 1.5;
+    }
+
+
+    .daily-cards {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .daily-card {
+        min-width: 100%;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 16px;
+    }
+
+    .daily-value {
+        font-size: 34px;
+    }
+
+    .daily-value span {
+        font-size: 18px;
+    }
+
+    .health-tip {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+
+        padding: 18px;
+        margin: 24px 0 12px;
+    }
+
+    .health-tip h4,
+    .health-tip p {
+        text-align: center;
+    }
+
+    .health-tip-image {
+        width: 90px;
+    }
+
+    .tip-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 18px;
+    }
+
+    .note-text {
+        text-align: center;
+        padding: 0 10px;
+    }
+}
