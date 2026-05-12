@@ -6,10 +6,9 @@ beforeEach(() => {
   localStorage.clear();
 });
 
-test('renders MLA Fitness App title', () => {
+test('renders login when not authenticated', async () => {
   render(<App />);
-  const linkElement = screen.getByText("MLA Fitness App");
-  expect(linkElement).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: 'Login' })).toBeInTheDocument();
 });
 
 test('opens the logout confirmation modal and keeps the session when cancelled', async () => {

@@ -14,27 +14,11 @@ body {
   color: #333; 
 }
 
-#appLogo {
-  width: 150px;
-  height: auto;
-}
-
 .App {
   text-align: center;
   max-width: 700px;
   margin: auto;
   padding: 20px;
-}
-
-.appTitle h1 {
-  color: #F54996ff;
-  font-size: 36px;
-  margin: 40px 0 40px 0;
-}
-
-.appTitle {
-  margin: 40px 0 40px 0;
-  text-align: center;
 }
 
 form {
@@ -75,6 +59,28 @@ p.successMessage {
   color: #6D5F65;
   font-size: 16px;
   margin: 8px 0 24px;
+}
+
+.track-exercise__success,
+.track-exercise__error {
+  max-width: 600px;
+  margin: 16px auto 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.track-exercise__success {
+  background-color: #E8F7EE;
+  color: #1F7A45;
+  border: 1px solid #BDE7CC;
+}
+
+.track-exercise__error {
+  background-color: #FDECEF;
+  color: #B3245F;
+  border: 1px solid #F4C7D6;
 }
 
 .btn-primary {

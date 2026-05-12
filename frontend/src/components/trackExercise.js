@@ -1,53 +1,70 @@
 import React, { useState } from 'react';
-import { Button, Form } from 'react-bootstrap';
+import { Form } from 'react-bootstrap';
 import { trackExercise } from '../api';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import DateHeader from './DateHeader';
 import ActivityGrid from './ActivityGrid';
 import DurationSelector from './DurationSelector';
 import WithBabyToggle from './WithBabyToggle';
+import MoodSelector from './MoodSelector';
+import NotesField, { NOTES_MAX_LENGTH } from './NotesField';
+import LogActivityButton from './LogActivityButton';
 
 const isValidDuration = (value) =>
   typeof value === 'number' && Number.isInteger(value) && value > 0;
 
+const INITIAL_STATE = {
+  exerciseType: '',
+  duration: null,
+  withBaby: false,
+  mood: null,
+  notes: '',
+  date: new Date(),
+};
+
 const TrackExercise = ({ currentUser }) => {
-  const [state, setState] = useState({
-    exerciseType: '',
-    duration: null,
-    withBaby: false,
-    date: new Date(),
-  });
+  const [state, setState] = useState(INITIAL_STATE);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
 
-  const onSubmit = async (e) => {
-    e.preventDefault();
+  const canSubmit =
+    !isSubmitting && !!state.exerciseType && isValidDuration(state.duration);
 
-    if (!isValidDuration(state.duration)) {
-      setMessage('Please choose a duration before logging your activity.');
-      return;
-    }
+  const onSubmit = async (event) => {
+    event.preventDefault();
+    if (!canSubmit) return;
+
+    setIsSubmitting(true);
+    setMessage('');
+    setError('');
 
     const dataToSubmit = {
       username: currentUser,
-      ...state,
+      exerciseType: state.exerciseType,
+      duration: state.duration,
+      withBaby: state.withBaby,
+      mood: state.mood ?? '',
+      description: state.notes,
+      date: state.date,
     };
 
     try {
       const response = await trackExercise(dataToSubmit);
       console.log(response.data);
-
-      setState({
-        exerciseType: '',
-        duration: null,
-        withBaby: false,
-        date: new Date(),
-      });
-
+      setState({ ...INITIAL_STATE, date: new Date() });
       setMessage('Activity logged successfully! Well done!');
-      setTimeout(() => setMessage(''), 2000);
-
-    } catch (error) {
-      console.error('There was an error logging your activity!', error);
+      setTimeout(() => setMessage(''), 2500);
+    } catch (err) {
+      console.error('There was an error logging your activity!', err);
+      const apiMessage =
+        err?.response?.data?.error ||
+        err?.response?.data?.message ||
+        err?.message ||
+        'Something went wrong. Please try again.';
+      setError(apiMessage);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -74,15 +91,31 @@ const TrackExercise = ({ currentUser }) => {
           value={state.withBaby}
           onChange={(withBaby) => setState({ ...state, withBaby })}
         />
-        <Button
-          variant="success"
-          type="submit"
-          disabled={!isValidDuration(state.duration)}
-        >
-          Save activity
-        </Button>
+        <MoodSelector
+          value={state.mood}
+          onChange={(mood) => setState({ ...state, mood })}
+        />
+        <NotesField
+          value={state.notes}
+          onChange={(notes) => setState({ ...state, notes })}
+          maxLength={NOTES_MAX_LENGTH}
+        />
+        <LogActivityButton
+          duration={state.duration}
+          disabled={!canSubmit}
+          isSubmitting={isSubmitting}
+        />
       </Form>
-      {message && <p style={{ color: 'green' }}>{message}</p>}
+      {message && (
+        <p role="status" className="track-exercise__success">
+          {message}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="track-exercise__error">
+          {error}
+        </p>
+      )}
     </div>
   );
 };

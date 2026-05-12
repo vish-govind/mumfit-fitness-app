@@ -1,0 +1,46 @@
+:root {
+  --notes-label: #31252A;
+  --notes-border: #EDE1E6;
+  --notes-bg: #FFFFFF;
+  --notes-text: #31252A;
+  --notes-placeholder: #6D5F65;
+  --notes-focus-ring: #E942A2;
+}
+
+.notes-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.notes-field__label {
+  color: var(--notes-label);
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.notes-field__input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--notes-border);
+  background-color: var(--notes-bg);
+  color: var(--notes-text);
+  font: inherit;
+  resize: vertical;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.notes-field__input::placeholder {
+  color: var(--notes-placeholder);
+}
+
+.notes-field__input:focus {
+  outline: none;
+  border-color: var(--notes-focus-ring);
+  box-shadow: 0 0 0 3px rgba(233, 66, 162, 0.15);
+}
