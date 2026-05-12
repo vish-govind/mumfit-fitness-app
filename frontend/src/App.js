@@ -3,7 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { Button, Modal, Toast, ToastContainer } from 'react-bootstrap';
 import './App.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import NavbarComponent from './components/navbar';
+import AppNav from './components/AppNav';
 import TrackExercise from './components/trackExercise';
 import Statistics from './components/statistics';
 import Footer from './components/footer';
@@ -55,7 +55,9 @@ function App() {
   return (
     <div className="App">
       <Router>
-        {isLoggedIn && <NavbarComponent onLogout={handleLogoutRequest} />}
+        {isLoggedIn && (
+          <AppNav onLogout={handleLogoutRequest} currentUser={currentUser} />
+        )}
 
         <Modal
           show={showLogoutModal}
@@ -66,7 +68,9 @@ function App() {
           aria-describedby="logout-confirmation-description"
         >
           <Modal.Header closeButton className="logout-modal__header">
-            <Modal.Title id="logout-confirmation-title" className="logout-modal__title">Log Out?</Modal.Title>
+            <Modal.Title id="logout-confirmation-title" className="logout-modal__title">
+              Log Out?
+            </Modal.Title>
           </Modal.Header>
           <Modal.Body id="logout-confirmation-description" className="logout-modal__body">
             Are you sure you want to log out? Any unsaved changes may be lost.
@@ -105,10 +109,21 @@ function App() {
         <div className="componentContainer">
           <Routes>
             <Route path="/login" element={isLoggedIn ? <Navigate to="/" /> : <Login onLogin={handleLogin} />} />
-            <Route path="/signup" element={isLoggedIn ? <Navigate to="/" /> : <Signup onSignup={(username) => {
-              setIsLoggedIn(true);
-              setCurrentUser(username);
-            }} />} />
+            <Route
+              path="/signup"
+              element={
+                isLoggedIn ? (
+                  <Navigate to="/" />
+                ) : (
+                  <Signup
+                    onSignup={(username) => {
+                      setIsLoggedIn(true);
+                      setCurrentUser(username);
+                    }}
+                  />
+                )
+              }
+            />
             <Route path="/bmi" element={isLoggedIn ? <BMIPage currentUser={currentUser} /> : <Navigate to="/login" />} />
             <Route path="/profile" element={isLoggedIn ? <Profile currentUser={currentUser} /> : <Navigate to="/login" />} />
             <Route path="/trackExercise" element={isLoggedIn ? <TrackExercise currentUser={currentUser} /> : <Navigate to="/login" />} />

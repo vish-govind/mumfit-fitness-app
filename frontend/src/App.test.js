@@ -6,6 +6,14 @@ beforeEach(() => {
   localStorage.clear();
 });
 
+/** Desktop bar logout — AppNav renders a second “Logout” in the mobile sheet. */
+async function clickDesktopLogout() {
+  await screen.findByRole('banner');
+  const btn = document.querySelector('button.app-nav__logout');
+  expect(btn).toBeTruthy();
+  await userEvent.click(btn);
+}
+
 test('renders login when not authenticated', async () => {
   render(<App />);
   expect(await screen.findByRole('button', { name: 'Login' })).toBeInTheDocument();
@@ -18,7 +26,7 @@ test('opens the logout confirmation modal and keeps the session when cancelled',
 
   render(<App />);
 
-  await userEvent.click(await screen.findByText('Logout'));
+  await clickDesktopLogout();
 
   expect(screen.getByRole('dialog', { name: 'Log Out?' })).toBeInTheDocument();
   expect(
@@ -36,7 +44,7 @@ test('opens the logout confirmation modal and keeps the session when cancelled',
   });
 
   expect(localStorage.getItem('authToken')).toBe('token');
-  expect(screen.getByText('Logout')).toBeInTheDocument();
+  expect(screen.getAllByRole('button', { name: 'Logout' }).length).toBeGreaterThan(0);
 });
 
 test('logs the user out after confirmation and shows a success toast', async () => {
@@ -46,7 +54,7 @@ test('logs the user out after confirmation and shows a success toast', async () 
 
   render(<App />);
 
-  await userEvent.click(await screen.findByText('Logout'));
+  await clickDesktopLogout();
   await userEvent.click(screen.getByRole('button', { name: 'Log Out' }));
 
   await waitFor(() => {
