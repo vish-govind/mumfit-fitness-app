@@ -153,3 +153,65 @@ db.users.find()
 
 ## Deployment
 The application is containerized using Docker and can be deployed on any platform that supports Docker containers. For AWS deployment, a GitHub Actions pipeline is configured for CI/CD.
+
+## Monitoring with Prometheus and Grafana
+
+### Overview
+This project includes Prometheus and Grafana for performance monitoring and system metrics visualization. The setup runs entirely in Docker containers and connects to your local fitness app.
+
+### Features
+- **Node Exporter**: Collects system-level metrics (CPU, memory, disk usage, network)
+- **Prometheus**: Time-series database that scrapes and stores metrics
+- **Grafana**: Visualization dashboard for monitoring performance
+
+### Quick Start
+
+#### 1. Ensure Docker Desktop is installed
+Download Docker Desktop from https://www.docker.com/products/docker-desktop/ if not already installed.
+
+#### 2. Start the monitoring stack
+Run the following command from the project root:
+```sh
+docker-compose up prometheus grafana node-exporter
+```
+
+Or start the entire application with monitoring:
+```sh
+docker-compose up
+```
+
+#### 3. Access the services
+- **Prometheus UI**: http://localhost:9090
+  - Browse collected metrics at http://localhost:9090/metrics
+  - Query metrics using PromQL at http://localhost:9090/graph
+
+- **Grafana Dashboard**: http://localhost:3000
+  - Default username: `admin`
+  - Default password: `admin123`
+  - Add Prometheus as a data source (URL: http://prometheus:9090)
+
+#### 4. View system metrics
+Once Grafana is running:
+1. Go to http://localhost:3000
+2. Login with admin/admin123
+3. Click the "+" icon and select "Create" → "Dashboard"
+4. Add a new panel and query Node Exporter metrics (e.g., `node_cpu_seconds_total`, `node_memory_MemAvailable_bytes`)
+
+### Configuration Files
+- **docker-compose.yml**: Defines Prometheus, Grafana, and Node Exporter services
+- **monitoring/prometheus/prometheus.yml**: Prometheus scrape configuration
+  - Currently scrapes Node Exporter metrics every 15 seconds
+  - Ready to be extended with application metrics from microservices
+
+### Advanced: Adding Application Metrics
+To track metrics from your microservices, you can:
+
+1. **Node.js services** (activity-tracking): Install `prom-client` and expose metrics endpoint
+2. **Python service** (analytics): Install `prometheus-client` and expose metrics endpoint
+3. **Java service** (authservice): Add Spring Boot Actuator dependency to expose metrics
+4. Update `monitoring/prometheus/prometheus.yml` to include scrape configs for each service (see commented examples in the file)
+
+### Troubleshooting
+- **Grafana won't start**: Check that port 3000 is not in use
+- **Prometheus won't connect to Node Exporter**: Ensure all containers are on the same Docker network (`app-network`)
+- **No metrics in Prometheus**: Wait 30+ seconds for the first scrape interval to complete
