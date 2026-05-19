@@ -1,9 +1,7 @@
 from dotenv import load_dotenv
-from flask import Flask, render_template, jsonify, request
+from flask import Flask, jsonify, request
 from pymongo import MongoClient
-from flask_pymongo import PyMongo
-from flask_cors import CORS
-from urllib.parse import quote_plus
+from flask_cors import CORS  # type: ignore[import-untyped]
 from bson import json_util
 import traceback
 import logging
@@ -11,6 +9,7 @@ import os
 from datetime import datetime, timedelta
 import json
 import time
+from typing import Any
 
 app = Flask(__name__)
 CORS(
@@ -65,10 +64,10 @@ def after_request_logging(response):
 
 
 load_dotenv()
-mongo_uri = os.getenv("MONGO_URI")
-mongo_db = os.getenv("MONGO_DB")
+mongo_uri = os.getenv("MONGO_URI", "mongodb://localhost:27017")
+mongo_db = os.getenv("MONGO_DB", "mla-fitnessapp")
 
-client = MongoClient(mongo_uri)
+client: MongoClient[Any] = MongoClient(mongo_uri)
 db = client[mongo_db]
 
 
