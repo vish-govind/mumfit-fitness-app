@@ -8,21 +8,50 @@ const app = express();
 const port = process.env.PORT || 5300;
 const mongoUri = process.env.MONGODB_URI || config.mongoUri || 'mongodb://localhost:27017/mla-fitnessapp';
 
+function log(level, message, meta = {}) {
+  const entry = {
+    timestamp: new Date().toISOString(),
+    level,
+    service: 'activity-tracking',
+    message,
+    ...meta,
+  };
+
+  const line = JSON.stringify(entry);
+  if (level === 'error') {
+    console.error(line);
+    return;
+  }
+  console.log(line);
+}
+
 // Middleware setup
 app.use(cors());
 app.use(express.json());
+app.use((req, res, next) => {
+  const start = Date.now();
+  res.on('finish', () => {
+    log('info', 'http_request', {
+      method: req.method,
+      path: req.originalUrl,
+      status: res.statusCode,
+      duration_ms: Date.now() - start,
+    });
+  });
+  next();
+});
 
 // MongoDB connection
 mongoose
   .connect(mongoUri, { useNewUrlParser: true })
-  .then(() => console.log("MongoDB database connection established successfully"))
-  .catch((error) => console.error("MongoDB connection error:", error));
+  .then(() => log('info', 'mongodb_connected'))
+  .catch((error) => log('error', 'mongodb_connection_error', { error: error.message }));
 
 const connection = mongoose.connection;
 
 // Event listener for MongoDB connection errors
 connection.on('error', (error) => {
-  console.error("MongoDB connection error:", error);
+  log('error', 'mongodb_connection_error', { error: error.message });
 });
 
 // Routes
@@ -35,13 +64,18 @@ app.use('/profile', profileRouter);
 
 // Error handling middleware
 app.use((err, req, res, next) => {
-  console.error(err.stack);
+  log('error', 'unhandled_error', {
+    method: req.method,
+    path: req.originalUrl,
+    error: err.message,
+    stack: err.stack,
+  });
   res.status(500).send('Something went wrong!');
 });
 
 // Start the server
 app.listen(port, () => {
-  console.log(`Server is running on port: ${port}`);
+  log('info', 'server_started', { port });
 });
 
 module.exports = app;  

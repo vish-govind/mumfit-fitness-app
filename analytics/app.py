@@ -9,10 +9,54 @@ import traceback
 import logging
 import os
 from datetime import datetime, timedelta
+import json
+import time
 
 app = Flask(__name__)
 CORS(app, resources={r"/*": {"origins": "*"}},
      methods="GET,HEAD,POST,OPTIONS,PUT,PATCH,DELETE")
+
+
+class JsonFormatter(logging.Formatter):
+    def format(self, record):
+        payload = {
+            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "level": record.levelname.lower(),
+            "service": "analytics",
+            "message": record.getMessage(),
+        }
+        for key in ("method", "path", "status", "duration_ms", "username"):
+            if hasattr(record, key):
+                payload[key] = getattr(record, key)
+        if record.exc_info:
+            payload["exception"] = self.formatException(record.exc_info)
+        return json.dumps(payload)
+
+
+handler = logging.StreamHandler()
+handler.setFormatter(JsonFormatter())
+app.logger.handlers = [handler]
+app.logger.setLevel(logging.INFO)
+
+
+@app.before_request
+def before_request_logging():
+    request._start_time = time.time()
+
+
+@app.after_request
+def after_request_logging(response):
+    duration_ms = int((time.time() - getattr(request, "_start_time", time.time())) * 1000)
+    app.logger.info(
+        "http_request",
+        extra={
+            "method": request.method,
+            "path": request.path,
+            "status": response.status_code,
+            "duration_ms": duration_ms,
+        },
+    )
+    return response
 
 load_dotenv()
 mongo_uri = os.getenv('MONGO_URI')
@@ -115,9 +159,12 @@ def weekly_user_stats():
         start_date = datetime.strptime(start_date_str, date_format)
         end_date = datetime.strptime(end_date_str, date_format) + timedelta(days=1)  # Include the whole end day
 
-        logging.info(f"Fetching weekly stats for user: {username} from {start_date} to {end_date}")
+        app.logger.info(
+            "fetch_weekly_stats",
+            extra={"username": username, "path": request.path, "method": request.method},
+        )
     except Exception as e:
-        logging.error(f"Error parsing dates: {e}")
+        app.logger.error("date_parse_error", exc_info=True)
         return jsonify(error="Invalid date format"), 400
 
     pipeline = [
@@ -151,7 +198,7 @@ def weekly_user_stats():
         stats = list(db.exercises.aggregate(pipeline))
         return jsonify(stats=stats)
     except Exception as e:
-        current_app.logger.error(f"An error occurred while querying MongoDB: {e}")
+        app.logger.error("mongodb_query_error", exc_info=True)
         traceback.print_exc()
         return jsonify(error="An internal error occurred"), 500
 
