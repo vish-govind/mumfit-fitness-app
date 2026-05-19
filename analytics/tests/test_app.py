@@ -2,11 +2,11 @@
 
 MongoDB is fully mocked so no running database is required.
 """
+
 import json
 from unittest.mock import MagicMock, patch
 
 import pytest
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -99,7 +99,10 @@ class TestStatsRoute:
     def test_returns_aggregated_stats(self, client):
         test_client, mock_db = client
         mock_db.exercises.aggregate.return_value = [
-            {"username": "alice", "exercises": [{"exerciseType": "run", "totalDuration": 30}]}
+            {
+                "username": "alice",
+                "exercises": [{"exerciseType": "run", "totalDuration": 30}],
+            }
         ]
         response = test_client.get("/stats")
         assert response.status_code == 200
@@ -139,7 +142,9 @@ class TestWeeklyStatsRoute:
 
     def test_returns_400_on_invalid_date_format(self, client):
         test_client, _ = client
-        response = test_client.get("/stats/weekly/?user=alice&start=not-a-date&end=also-bad")
+        response = test_client.get(
+            "/stats/weekly/?user=alice&start=not-a-date&end=also-bad"
+        )
         assert response.status_code == 400
 
     def test_returns_200_with_valid_params(self, client):

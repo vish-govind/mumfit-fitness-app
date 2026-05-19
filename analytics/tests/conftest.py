@@ -1,5 +1,6 @@
 """Add the analytics/ directory to sys.path so ``import app`` resolves correctly
 regardless of how pytest is invoked (from repo root or from within analytics/)."""
+
 import sys
 import os
 
