@@ -8,13 +8,31 @@ const app = express();
 const port = process.env.PORT || 5300;
 const mongoUri = process.env.MONGODB_URI || config.mongoUri || 'mongodb://localhost:27017/mla-fitnessapp';
 
+const LOG_SAFE_CHARS_REGEX = /[^\w./:@-]/g;
+const LOG_MAX_STRING_LEN = 200;
+
+function sanitizeLogValue(value) {
+  if (typeof value === 'string') {
+    return value.replace(LOG_SAFE_CHARS_REGEX, '_').slice(0, LOG_MAX_STRING_LEN);
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => sanitizeLogValue(item));
+  }
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, sanitizeLogValue(item)])
+    );
+  }
+  return value;
+}
+
 function log(level, message, meta = {}) {
   const entry = {
     timestamp: new Date().toISOString(),
-    level,
+    level: sanitizeLogValue(level),
     service: 'activity-tracking',
-    message,
-    ...meta,
+    message: sanitizeLogValue(message),
+    ...sanitizeLogValue(meta),
   };
 
   const line = JSON.stringify(entry);
