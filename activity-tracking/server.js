@@ -47,12 +47,10 @@ function log(level, message, meta = {}) {
 app.use(cors());
 app.use(express.json());
 // Use app.all to explicitly declare that this logging middleware handles all HTTP methods.
-app.all('*', (req, res, next) => {
+app.all('*', (_req, res, next) => {
   const start = Date.now();
   res.on('finish', () => {
     log('info', 'http_request', {
-      method: req.method,
-      path: req.originalUrl,
       status: res.statusCode,
       duration_ms: Date.now() - start,
     });
@@ -64,13 +62,13 @@ app.all('*', (req, res, next) => {
 mongoose
   .connect(mongoUri, { useNewUrlParser: true })
   .then(() => log('info', 'mongodb_connected'))
-  .catch((error) => log('error', 'mongodb_connection_error', { error: error.message }));
+  .catch(() => log('error', 'mongodb_connection_error'));
 
 const connection = mongoose.connection;
 
 // Event listener for MongoDB connection errors
-connection.on('error', (error) => {
-  log('error', 'mongodb_connection_error', { error: error.message });
+connection.on('error', () => {
+  log('error', 'mongodb_connection_error');
 });
 
 // Routes
@@ -82,13 +80,8 @@ app.use('/users', usersRouter);
 app.use('/profile', profileRouter);
 
 // Error handling middleware
-app.use((err, req, res, next) => {
-  log('error', 'unhandled_error', {
-    method: req.method,
-    path: req.originalUrl,
-    error: err.message,
-    stack: err.stack,
-  });
+app.use((_err, _req, res, _next) => {
+  log('error', 'unhandled_error', { status: 500 });
   res.status(500).send('Something went wrong!');
 });
 
