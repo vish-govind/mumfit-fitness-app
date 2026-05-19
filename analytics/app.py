@@ -1,28 +1,51 @@
-from dotenv import load_dotenv
-from flask import Flask, jsonify, request
-from pymongo import MongoClient
-from flask_cors import CORS  # type: ignore[import-untyped]
-from bson import json_util
-import traceback
+import json
 import logging
 import os
-from datetime import datetime, timedelta
-import json
+import re
 import time
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
+from bson import json_util
+from dotenv import load_dotenv
+from flask import Flask, jsonify, request
+from flask_cors import CORS  # type: ignore[import-untyped]
+from pymongo import MongoClient
+
+load_dotenv()
+
+# MongoDB pipeline field/stage constants
+FIELD_DURATION = "$duration"
+FIELD_EXERCISE_TYPE = "$exerciseType"
+STAGE_PROJECT = "$project"
+
+_SAFE_LOG_PATTERN = re.compile(r"[^\w.\-@]")
+
+
+def _safe_log_value(value: str | None, max_len: int = 64) -> str:
+    """Sanitise a user-supplied value before including it in a log entry."""
+    if value is None:
+        return "<none>"
+    return _SAFE_LOG_PATTERN.sub("_", str(value))[:max_len]
+
+
 app = Flask(__name__)
+
+_cors_origins_env = os.getenv("CORS_ORIGINS", "")
+_cors_origins: list[str] | str = (
+    _cors_origins_env.split(",") if _cors_origins_env else "*"
+)
 CORS(
     app,
-    resources={r"/*": {"origins": "*"}},
-    methods="GET,HEAD,POST,OPTIONS,PUT,PATCH,DELETE",
+    resources={r"/*": {"origins": _cors_origins}},
+    methods=["GET", "HEAD", "POST", "OPTIONS", "PUT", "PATCH", "DELETE"],
 )
 
 
 class JsonFormatter(logging.Formatter):
-    def format(self, record):
-        payload = {
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+    def format(self, record: logging.LogRecord) -> str:
+        payload: dict[str, Any] = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "level": record.levelname.lower(),
             "service": "analytics",
             "message": record.getMessage(),
@@ -63,7 +86,6 @@ def after_request_logging(response):
     return response
 
 
-load_dotenv()
 mongo_uri = os.getenv("MONGO_URI", "mongodb://localhost:27017")
 mongo_db = os.getenv("MONGO_DB", "mla-fitnessapp")
 
@@ -71,20 +93,20 @@ client: MongoClient[Any] = MongoClient(mongo_uri)
 db = client[mongo_db]
 
 
-@app.route("/")
+@app.route("/", methods=["GET"])
 def index():
     exercises = db.exercises.find()
     exercises_list = list(exercises)
     return json_util.dumps(exercises_list)
 
 
-@app.route("/stats")
+@app.route("/stats", methods=["GET"])
 def stats():
     pipeline = [
         {
             "$group": {
-                "_id": {"username": "$username", "exerciseType": "$exerciseType"},
-                "totalDuration": {"$sum": "$duration"},
+                "_id": {"username": "$username", "exerciseType": FIELD_EXERCISE_TYPE},
+                "totalDuration": {"$sum": FIELD_DURATION},
             }
         },
         {
@@ -98,11 +120,11 @@ def stats():
                 },
             }
         },
-        {"$project": {"username": "$_id", "exercises": 1, "_id": 0}},
+        {STAGE_PROJECT: {"username": "$_id", "exercises": 1, "_id": 0}},
     ]
 
-    stats = list(db.exercises.aggregate(pipeline))
-    return jsonify(stats=stats)
+    stats_data = list(db.exercises.aggregate(pipeline))
+    return jsonify(stats=stats_data)
 
 
 @app.route("/stats/<username>", methods=["GET"])
@@ -111,8 +133,8 @@ def user_stats(username):
         {"$match": {"username": username}},
         {
             "$group": {
-                "_id": {"username": "$username", "exerciseType": "$exerciseType"},
-                "totalDuration": {"$sum": "$duration"},
+                "_id": {"username": "$username", "exerciseType": FIELD_EXERCISE_TYPE},
+                "totalDuration": {"$sum": FIELD_DURATION},
             }
         },
         {
@@ -126,11 +148,11 @@ def user_stats(username):
                 },
             }
         },
-        {"$project": {"username": "$_id", "exercises": 1, "_id": 0}},
+        {STAGE_PROJECT: {"username": "$_id", "exercises": 1, "_id": 0}},
     ]
 
-    stats = list(db.exercises.aggregate(pipeline))
-    return jsonify(stats=stats)
+    stats_data = list(db.exercises.aggregate(pipeline))
+    return jsonify(stats=stats_data)
 
 
 @app.route("/stats/weekly/", methods=["GET"])
@@ -149,13 +171,13 @@ def weekly_user_stats():
         app.logger.info(
             "fetch_weekly_stats",
             extra={
-                "username": username,
+                "username": _safe_log_value(username),
                 "path": request.path,
                 "method": request.method,
             },
         )
-    except Exception as e:
-        app.logger.error("date_parse_error", exc_info=True)
+    except Exception:
+        app.logger.exception("date_parse_error")
         return jsonify(error="Invalid date format"), 400
 
     pipeline = [
@@ -167,12 +189,12 @@ def weekly_user_stats():
         },
         {
             "$group": {
-                "_id": {"exerciseType": "$exerciseType"},
-                "totalDuration": {"$sum": "$duration"},
+                "_id": {"exerciseType": FIELD_EXERCISE_TYPE},
+                "totalDuration": {"$sum": FIELD_DURATION},
             }
         },
         {
-            "$project": {
+            STAGE_PROJECT: {
                 "exerciseType": "$_id.exerciseType",
                 "totalDuration": 1,
                 "_id": 0,
@@ -181,13 +203,16 @@ def weekly_user_stats():
     ]
 
     try:
-        stats = list(db.exercises.aggregate(pipeline))
-        return jsonify(stats=stats)
-    except Exception as e:
-        app.logger.error("mongodb_query_error", exc_info=True)
-        traceback.print_exc()
+        stats_data = list(db.exercises.aggregate(pipeline))
+        return jsonify(stats=stats_data)
+    except Exception:
+        app.logger.exception("mongodb_query_error")
         return jsonify(error="An internal error occurred"), 500
 
 
 if __name__ == "__main__":
-    app.run(debug=True, host="0.0.0.0", port=5050)
+    app.run(
+        debug=os.getenv("FLASK_DEBUG", "false").lower() == "true",
+        host=os.getenv("FLASK_HOST", "0.0.0.0"),
+        port=int(os.getenv("FLASK_PORT", "5050")),
+    )

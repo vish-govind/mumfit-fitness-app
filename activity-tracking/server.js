@@ -28,7 +28,8 @@ function log(level, message, meta = {}) {
 // Middleware setup
 app.use(cors());
 app.use(express.json());
-app.use((req, res, next) => {
+// Use app.all to explicitly declare that this logging middleware handles all HTTP methods.
+app.all('*', (req, res, next) => {
   const start = Date.now();
   res.on('finish', () => {
     log('info', 'http_request', {
