@@ -13,8 +13,11 @@ import json
 import time
 
 app = Flask(__name__)
-CORS(app, resources={r"/*": {"origins": "*"}},
-     methods="GET,HEAD,POST,OPTIONS,PUT,PATCH,DELETE")
+CORS(
+    app,
+    resources={r"/*": {"origins": "*"}},
+    methods="GET,HEAD,POST,OPTIONS,PUT,PATCH,DELETE",
+)
 
 
 class JsonFormatter(logging.Formatter):
@@ -46,7 +49,9 @@ def before_request_logging():
 
 @app.after_request
 def after_request_logging(response):
-    duration_ms = int((time.time() - getattr(request, "_start_time", time.time())) * 1000)
+    duration_ms = int(
+        (time.time() - getattr(request, "_start_time", time.time())) * 1000
+    )
     app.logger.info(
         "http_request",
         extra={
@@ -58,31 +63,29 @@ def after_request_logging(response):
     )
     return response
 
+
 load_dotenv()
-mongo_uri = os.getenv('MONGO_URI')
-mongo_db = os.getenv('MONGO_DB')
+mongo_uri = os.getenv("MONGO_URI")
+mongo_db = os.getenv("MONGO_DB")
 
 client = MongoClient(mongo_uri)
 db = client[mongo_db]
 
 
-@app.route('/')
+@app.route("/")
 def index():
     exercises = db.exercises.find()
     exercises_list = list(exercises)
     return json_util.dumps(exercises_list)
 
 
-@app.route('/stats')
+@app.route("/stats")
 def stats():
     pipeline = [
         {
             "$group": {
-                "_id": {
-                    "username": "$username",
-                    "exerciseType": "$exerciseType"
-                },
-                "totalDuration": {"$sum": "$duration"}
+                "_id": {"username": "$username", "exerciseType": "$exerciseType"},
+                "totalDuration": {"$sum": "$duration"},
             }
         },
         {
@@ -91,37 +94,26 @@ def stats():
                 "exercises": {
                     "$push": {
                         "exerciseType": "$_id.exerciseType",
-                        "totalDuration": "$totalDuration"
+                        "totalDuration": "$totalDuration",
                     }
-                }
+                },
             }
         },
-        {
-            "$project": {
-                "username": "$_id",
-                "exercises": 1,
-                "_id": 0
-            }
-        }
+        {"$project": {"username": "$_id", "exercises": 1, "_id": 0}},
     ]
 
     stats = list(db.exercises.aggregate(pipeline))
     return jsonify(stats=stats)
 
 
-@app.route('/stats/<username>', methods=['GET'])
+@app.route("/stats/<username>", methods=["GET"])
 def user_stats(username):
     pipeline = [
-        {
-            "$match": {"username": username}
-        },
+        {"$match": {"username": username}},
         {
             "$group": {
-                "_id": {
-                    "username": "$username",
-                    "exerciseType": "$exerciseType"
-                },
-                "totalDuration": {"$sum": "$duration"}
+                "_id": {"username": "$username", "exerciseType": "$exerciseType"},
+                "totalDuration": {"$sum": "$duration"},
             }
         },
         {
@@ -130,38 +122,38 @@ def user_stats(username):
                 "exercises": {
                     "$push": {
                         "exerciseType": "$_id.exerciseType",
-                        "totalDuration": "$totalDuration"
+                        "totalDuration": "$totalDuration",
                     }
-                }
+                },
             }
         },
-        {
-            "$project": {
-                "username": "$_id",
-                "exercises": 1,
-                "_id": 0
-            }
-        }
+        {"$project": {"username": "$_id", "exercises": 1, "_id": 0}},
     ]
 
     stats = list(db.exercises.aggregate(pipeline))
     return jsonify(stats=stats)
 
 
-@app.route('/stats/weekly/', methods=['GET'])
+@app.route("/stats/weekly/", methods=["GET"])
 def weekly_user_stats():
-    username = request.args.get('user')
-    start_date_str = request.args.get('start')
-    end_date_str = request.args.get('end')
+    username = request.args.get("user")
+    start_date_str = request.args.get("start")
+    end_date_str = request.args.get("end")
 
     date_format = "%Y-%m-%d"
     try:
         start_date = datetime.strptime(start_date_str, date_format)
-        end_date = datetime.strptime(end_date_str, date_format) + timedelta(days=1)  # Include the whole end day
+        end_date = datetime.strptime(end_date_str, date_format) + timedelta(
+            days=1
+        )  # Include the whole end day
 
         app.logger.info(
             "fetch_weekly_stats",
-            extra={"username": username, "path": request.path, "method": request.method},
+            extra={
+                "username": username,
+                "path": request.path,
+                "method": request.method,
+            },
         )
     except Exception as e:
         app.logger.error("date_parse_error", exc_info=True)
@@ -171,27 +163,22 @@ def weekly_user_stats():
         {
             "$match": {
                 "username": username,
-                "date": {
-                    "$gte": start_date,
-                    "$lt": end_date
-                }
+                "date": {"$gte": start_date, "$lt": end_date},
             }
         },
         {
             "$group": {
-                "_id": {
-                    "exerciseType": "$exerciseType"
-                },
-                "totalDuration": {"$sum": "$duration"}
+                "_id": {"exerciseType": "$exerciseType"},
+                "totalDuration": {"$sum": "$duration"},
             }
         },
         {
             "$project": {
                 "exerciseType": "$_id.exerciseType",
                 "totalDuration": 1,
-                "_id": 0
+                "_id": 0,
             }
-        }
+        },
     ]
 
     try:
@@ -203,6 +190,5 @@ def weekly_user_stats():
         return jsonify(error="An internal error occurred"), 500
 
 
-
 if __name__ == "__main__":
-    app.run(debug=True, host='0.0.0.0', port=5050)
+    app.run(debug=True, host="0.0.0.0", port=5050)
