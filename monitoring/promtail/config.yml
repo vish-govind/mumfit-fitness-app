@@ -42,3 +42,10 @@ scrape_configs:
           service:
           method:
           status:
+
+  - job_name: health-service-logs
+    static_configs:
+      - targets: ["localhost"]
+        labels:
+          job: health-service
+          __path__: /Users/mamugane/cfg/MLA-group-c-team4/health-service/logs/health-service.log
