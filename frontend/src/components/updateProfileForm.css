@@ -148,3 +148,31 @@
   font-size: 12px;
   margin-top: 6px;
 }
+
+[data-theme='dark'] .gray-card {
+  background-color: #222831;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme='dark'] .figma-heading,
+[data-theme='dark'] .figma-field label {
+  color: #e8edf7;
+}
+
+[data-theme='dark'] .figma-input {
+  background-color: #2d3440 !important;
+  border-color: #4b5567 !important;
+  color: #f3f6fc;
+}
+
+[data-theme='dark'] .figma-input::placeholder {
+  color: #a7b0c0;
+}
+
+[data-theme='dark'] .figma-input.input-error {
+  background-color: #3a2427 !important;
+}
+
+[data-theme='dark'] .figma-input.input-success {
+  background-color: #24372b !important;
+}

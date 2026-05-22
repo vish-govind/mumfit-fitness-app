@@ -98,16 +98,6 @@ const AppNav = ({ onLogout, currentUser = '', isLoggedIn = false, theme = 'light
         </nav>
 
         <div className="app-nav__right">
-          <button
-            type="button"
-            className="app-nav__theme-toggle"
-            aria-label={themeToggleLabel}
-            title={themeToggleLabel}
-            onClick={onThemeToggle}
-            aria-pressed={theme === 'dark'}
-          >
-            {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
-          </button>
           {isLoggedIn && (
             <button type="button" className="app-nav__logout" onClick={handleLogout}>
               Logout
@@ -122,6 +112,16 @@ const AppNav = ({ onLogout, currentUser = '', isLoggedIn = false, theme = 'light
               )}
             </NavLink>
           )}
+          <button
+            type="button"
+            className="app-nav__theme-toggle"
+            aria-label={themeToggleLabel}
+            title={themeToggleLabel}
+            onClick={onThemeToggle}
+            aria-pressed={theme === 'dark'}
+          >
+            {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+          </button>
           <button
             type="button"
             className="app-nav__toggle"
