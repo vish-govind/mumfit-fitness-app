@@ -13,11 +13,23 @@ import Journal from './components/journal';
 import Profile from './components/profile';
 import BMIPage from './components/bmi/BMIPage';
 
+const THEME_STORAGE_KEY = 'mumfit-theme';
+
+const getInitialTheme = () => {
+  const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+  if (savedTheme === 'light' || savedTheme === 'dark') {
+    return savedTheme;
+  }
+
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+};
+
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [currentUser, setCurrentUser] = useState('');
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [showLogoutToast, setShowLogoutToast] = useState(false);
+  const [theme, setTheme] = useState(getInitialTheme);
 
   useEffect(() => {
     const token = localStorage.getItem('authToken');
@@ -27,6 +39,31 @@ function App() {
       setIsLoggedIn(true);
       setCurrentUser(savedUsername || '');
     }
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.body.setAttribute('data-theme', theme);
+    document.documentElement.style.colorScheme = theme;
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  }, [theme]);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const handleSystemThemeChange = (event) => {
+      const persistedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      if (persistedTheme === 'light' || persistedTheme === 'dark') {
+        return;
+      }
+      setTheme(event.matches ? 'dark' : 'light');
+    };
+
+    mediaQuery.addEventListener('change', handleSystemThemeChange);
+
+    return () => {
+      mediaQuery.removeEventListener('change', handleSystemThemeChange);
+    };
   }, []);
 
   const handleLogoutRequest = () => {
@@ -52,12 +89,20 @@ function App() {
     setCurrentUser(username);
   };
 
+  const handleThemeToggle = () => {
+    setTheme((currentTheme) => (currentTheme === 'dark' ? 'light' : 'dark'));
+  };
+
   return (
     <div className="App">
       <Router>
-        {isLoggedIn && (
-          <AppNav onLogout={handleLogoutRequest} currentUser={currentUser} />
-        )}
+        <AppNav
+          isLoggedIn={isLoggedIn}
+          onLogout={handleLogoutRequest}
+          currentUser={currentUser}
+          theme={theme}
+          onThemeToggle={handleThemeToggle}
+        />
 
         <Modal
           show={showLogoutModal}

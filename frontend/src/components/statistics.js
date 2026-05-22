@@ -30,7 +30,7 @@ const Statistics = ({ currentUser }) => {
           </div>
         ))
       ) : (
-        <p>No data available</p>
+        <p className="no-data-message">No data available</p>
       )}
     </div>
   );

@@ -1,15 +1,17 @@
 .journal-container {
     max-width: 600px;
     margin: auto;
-    background-color: #f5f5f5;
+    background-color: var(--theme-surface-elevated);
+    color: var(--theme-text);
     padding: 20px;
-    border-radius: 5px;
-    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    border-radius: 10px;
+    border: 1px solid var(--theme-border);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
 }
 
 .exercise-journal-data {
     margin-bottom: 10px;
-    padding-top: 20px;
+    padding-top: 12px;
 }
 
 .date-range {
@@ -20,19 +22,25 @@
     margin-bottom: 20px;
 }
 
-ul {
+.journal-container ul {
     padding-left: 0;
 }
 
-li {
+.journal-container li {
     list-style-type: none;
-    background: #e0e0e0;
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    border: 1px solid var(--theme-border);
     margin-bottom: 5px;
     padding: 10px;
-    border-radius: 3px;
+    border-radius: 8px;
 }
 
 .button-small {
     padding: 5px 10px;
     font-size: 0.8rem;
+}
+
+.date-range span {
+    color: var(--theme-text);
 }
