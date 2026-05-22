@@ -16,14 +16,14 @@ import BMIPage from './components/bmi/BMIPage';
 const THEME_STORAGE_KEY = 'mumfit-theme';
 
 const canUseMatchMedia = () =>
-  typeof window !== 'undefined' && typeof window.matchMedia === 'function';
+  typeof globalThis.window !== 'undefined' && typeof globalThis.matchMedia === 'function';
 
 const getSystemPreferredTheme = () => {
   if (!canUseMatchMedia()) {
     return 'light';
   }
 
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return globalThis.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 };
 
 const getInitialTheme = () => {
@@ -53,8 +53,8 @@ function App() {
   }, []);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    document.body.setAttribute('data-theme', theme);
+    document.documentElement.dataset.theme = theme;
+    document.body.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
     localStorage.setItem(THEME_STORAGE_KEY, theme);
   }, [theme]);
@@ -64,7 +64,7 @@ function App() {
       return;
     }
 
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const mediaQuery = globalThis.matchMedia('(prefers-color-scheme: dark)');
 
     const handleSystemThemeChange = (event) => {
       const persistedTheme = localStorage.getItem(THEME_STORAGE_KEY);
