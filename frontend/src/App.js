@@ -15,13 +15,24 @@ import BMIPage from './components/bmi/BMIPage';
 
 const THEME_STORAGE_KEY = 'mumfit-theme';
 
+const canUseMatchMedia = () =>
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function';
+
+const getSystemPreferredTheme = () => {
+  if (!canUseMatchMedia()) {
+    return 'light';
+  }
+
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+};
+
 const getInitialTheme = () => {
   const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
   if (savedTheme === 'light' || savedTheme === 'dark') {
     return savedTheme;
   }
 
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return getSystemPreferredTheme();
 };
 
 function App() {
@@ -49,6 +60,10 @@ function App() {
   }, [theme]);
 
   useEffect(() => {
+    if (!canUseMatchMedia()) {
+      return;
+    }
+
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
     const handleSystemThemeChange = (event) => {
