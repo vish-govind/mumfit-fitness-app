@@ -15,7 +15,7 @@
   z-index: 1000;
   width: 100%;
   margin: 0;
-  background: var(--mumfit-pink);
+  background: var(--theme-nav-bg, var(--mumfit-pink));
   font-family: 'DM Sans', 'Barlow', sans-serif;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
@@ -37,11 +37,11 @@
   align-items: center;
   text-decoration: none;
   flex-shrink: 0;
-  color: var(--mumfit-white);
+  color: var(--theme-nav-text, var(--mumfit-white));
 }
 
 .app-nav__brand:focus-visible {
-  outline: 2px solid var(--mumfit-white);
+  outline: 2px solid var(--theme-nav-text, var(--mumfit-white));
   outline-offset: 4px;
   border-radius: 4px;
 }
@@ -55,7 +55,7 @@
 }
 
 .app-nav__link {
-  color: var(--mumfit-white-soft);
+  color: var(--theme-nav-muted, var(--mumfit-white-soft));
   text-decoration: none;
   font-weight: 400;
   font-size: 15px;
@@ -71,11 +71,11 @@
 
 .app-nav__link:hover,
 .app-nav__link:focus-visible {
-  color: var(--mumfit-white);
+  color: var(--theme-nav-text, var(--mumfit-white));
 }
 
 .app-nav__link--active {
-  color: var(--mumfit-white);
+  color: var(--theme-nav-text, var(--mumfit-white));
   font-weight: 500;
 }
 
@@ -89,7 +89,7 @@
 .app-nav__logout {
   background: transparent;
   border: none;
-  color: var(--mumfit-white);
+  color: var(--theme-nav-text, var(--mumfit-white));
   font-weight: 400;
   font-size: 16px;
   cursor: pointer;
@@ -106,8 +106,8 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--mumfit-white);
-  color: var(--mumfit-pink);
+  background: var(--theme-nav-chip-bg, var(--mumfit-white));
+  color: var(--theme-nav-chip-text, var(--mumfit-pink));
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -120,15 +120,40 @@
 }
 
 .app-nav__avatar:focus-visible {
-  outline: 2px solid var(--mumfit-white);
+  outline: 2px solid var(--theme-nav-text, var(--mumfit-white));
   outline-offset: 2px;
 }
 
 .app-nav__avatar-initial {
-  color: var(--mumfit-pink);
+  color: var(--theme-nav-chip-text, var(--mumfit-pink));
   font-size: 16px;
   font-weight: 600;
   line-height: 1;
+}
+
+.app-nav__theme-toggle {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--theme-nav-chip-border, rgba(252, 252, 252, 0.34));
+  background: var(--theme-nav-chip-bg, rgba(252, 252, 252, 0.14));
+  color: var(--theme-nav-chip-icon, var(--mumfit-white));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+  padding: 0;
+}
+
+.app-nav__theme-toggle:hover {
+  transform: translateY(-1px);
+  background: var(--theme-nav-chip-hover, rgba(252, 252, 252, 0.24));
+}
+
+.app-nav__theme-toggle:focus-visible {
+  outline: 2px solid var(--theme-nav-text, var(--mumfit-white));
+  outline-offset: 2px;
 }
 
 .app-nav__toggle {
@@ -147,7 +172,7 @@
 }
 
 .app-nav__toggle:focus-visible {
-  outline: 2px solid var(--mumfit-white);
+  outline: 2px solid var(--theme-nav-text, var(--mumfit-white));
   outline-offset: 2px;
 }
 
@@ -155,17 +180,17 @@
   display: block;
   width: 22px;
   height: 2px;
-  background: var(--mumfit-white);
+  background: var(--theme-nav-text, var(--mumfit-white));
   border-radius: 2px;
 }
 
 .app-nav__panel {
   display: none;
   flex-direction: column;
-  background: var(--mumfit-pink);
+  background: var(--theme-nav-bg, var(--mumfit-pink));
   padding: 4px 24px 16px;
   gap: 2px;
-  border-top: 1px solid rgba(252, 252, 252, 0.18);
+  border-top: 1px solid var(--theme-nav-border, rgba(252, 252, 252, 0.18));
 }
 
 .app-nav__panel--open {
@@ -181,14 +206,14 @@
 .app-nav__panel-logout {
   background: transparent;
   border: none;
-  color: var(--mumfit-white);
+  color: var(--theme-nav-text, var(--mumfit-white));
   font-weight: 400;
   font-size: 16px;
   text-align: left;
   padding: 14px 0;
   cursor: pointer;
   font-family: inherit;
-  border-top: 1px solid rgba(252, 252, 252, 0.18);
+  border-top: 1px solid var(--theme-nav-border, rgba(252, 252, 252, 0.18));
   margin-top: 4px;
 }
 
@@ -197,6 +222,9 @@
     display: none;
   }
   .app-nav__logout {
+    display: none;
+  }
+  .app-nav__avatar {
     display: none;
   }
   .app-nav__toggle {

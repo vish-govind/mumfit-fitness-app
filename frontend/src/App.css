@@ -1,5 +1,95 @@
 @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&display=swap');
 
+:root {
+  --theme-bg: #fffafc;
+  --theme-text: #2f2429;
+  --theme-muted: #685a61;
+  --theme-surface: #fdf6f9;
+  --theme-surface-elevated: #ffffff;
+  --theme-border: #ead6df;
+  --theme-accent: #c92a80;
+  --theme-accent-strong: #ad1f6b;
+  --theme-on-accent: #ffffff;
+  --theme-nav-bg: #b72370;
+  --theme-nav-text: #fcfcfc;
+  --theme-nav-muted: rgba(252, 252, 252, 0.86);
+  --theme-nav-chip-bg: rgba(252, 252, 252, 0.16);
+  --theme-nav-chip-hover: rgba(252, 252, 252, 0.28);
+  --theme-nav-chip-border: rgba(252, 252, 252, 0.4);
+  --theme-nav-chip-text: #fcfcfc;
+  --theme-nav-chip-icon: #fcfcfc;
+  --theme-nav-border: rgba(252, 252, 252, 0.24);
+  --theme-focus-ring: #66b0ff;
+}
+
+[data-theme='dark'] {
+  --theme-bg: #131722;
+  --theme-text: #f4f1f4;
+  --theme-muted: #c6b9c2;
+  --theme-surface: #1a1f2d;
+  --theme-surface-elevated: #242a3a;
+  --theme-border: #3f465b;
+  --theme-accent: #d7398f;
+  --theme-accent-strong: #ee4da4;
+  --theme-on-accent: #ffffff;
+  --theme-nav-bg: #b72370;
+  --theme-nav-text: #fcfcfc;
+  --theme-nav-muted: rgba(252, 252, 252, 0.86);
+  --theme-nav-chip-bg: rgba(252, 252, 252, 0.16);
+  --theme-nav-chip-hover: rgba(252, 252, 252, 0.28);
+  --theme-nav-chip-border: rgba(252, 252, 252, 0.4);
+  --theme-nav-chip-text: #fcfcfc;
+  --theme-nav-chip-icon: #fcfcfc;
+  --theme-nav-border: rgba(252, 252, 252, 0.24);
+
+  --activity-card-surface: var(--theme-surface-elevated);
+  --activity-card-border: var(--theme-border);
+  --activity-card-title: var(--theme-text);
+  --activity-card-subtitle: var(--theme-muted);
+  --activity-card-ring: var(--theme-accent-strong);
+
+  --date-header-surface: var(--theme-surface-elevated);
+  --date-header-border: var(--theme-border);
+  --date-header-accent: var(--theme-accent-strong);
+  --date-header-text: var(--theme-text);
+  --date-header-row-hover: #2a3146;
+
+  --duration-surface: var(--theme-surface-elevated);
+  --duration-active-bg: var(--theme-accent);
+  --duration-active-text: var(--theme-on-accent);
+  --duration-label: var(--theme-text);
+  --duration-helper: var(--theme-muted);
+  --duration-input-border: var(--theme-border);
+  --duration-input-text: var(--theme-text);
+
+  --mood-card-surface: var(--theme-surface-elevated);
+  --mood-card-ring: var(--theme-accent-strong);
+  --mood-card-label: var(--theme-muted);
+  --mood-card-icon: var(--theme-muted);
+  --mood-card-label-selected: var(--theme-text);
+
+  --notes-label: var(--theme-text);
+  --notes-border: var(--theme-border);
+  --notes-bg: var(--theme-surface-elevated);
+  --notes-text: var(--theme-text);
+  --notes-placeholder: var(--theme-muted);
+  --notes-focus-ring: var(--theme-accent-strong);
+
+  --with-baby-icon-bg: #2e3446;
+  --with-baby-icon-fg: var(--theme-text);
+  --with-baby-title: var(--theme-text);
+  --with-baby-helper: var(--theme-muted);
+  --with-baby-track-off: #4b546f;
+  --with-baby-track-on: var(--theme-accent);
+  --with-baby-thumb: #f5f8ff;
+  --with-baby-focus-ring: var(--theme-accent-strong);
+
+  --cta-bg: var(--theme-accent);
+  --cta-bg-hover: var(--theme-accent-strong);
+  --cta-text: var(--theme-on-accent);
+  --cta-footer: var(--theme-muted);
+}
+
 body, html, div, h1, h2, h3, p, button {
   margin: 0;
   padding: 0;
@@ -11,7 +101,9 @@ body, html, div, h1, h2, h3, p, button {
 
 body {
   line-height: 1;
-  color: #333; 
+  color: var(--theme-text);
+  background-color: var(--theme-bg);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .App {
@@ -19,6 +111,7 @@ body {
   max-width: 700px;
   margin: auto;
   padding: 20px;
+  color: var(--theme-text);
 }
 
 form {
@@ -27,8 +120,8 @@ form {
 
 
 button.navigationButton {
-  background-color: #F54996ff; 
-  color: white; 
+  background-color: var(--theme-accent);
+  color: var(--theme-on-accent);
   border: none;
   padding: 10px 20px;
   font-size: 16px;
@@ -38,7 +131,7 @@ button.navigationButton {
 }
 
 button.navigationButton:hover {
-  background-color: #ff66b2;
+  background-color: var(--theme-accent-strong);
 }
 
 /* Style the success message */
@@ -49,14 +142,15 @@ p.successMessage {
 
 .componentContainer {
   padding: 10px;
-  background-color: #FDF6F9;
+  background-color: var(--theme-surface);
   max-width: 900px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  border: 1px solid var(--theme-border);
 }
 
 .track-exercise__prompt {
   text-align: center;
-  color: #6D5F65;
+  color: var(--theme-muted);
   font-size: 16px;
   margin: 8px 0 24px;
 }
@@ -84,23 +178,23 @@ p.successMessage {
 }
 
 .btn-primary {
-  background-color: #F54996 !important;
-  border-color: #F54996ff !important;
+  background-color: var(--theme-accent) !important;
+  border-color: var(--theme-accent) !important;
 }
 
 .btn-primary:hover {
-  background-color: #f03087 !important; 
-  border-color: #F54996ff !important; 
+  background-color: var(--theme-accent-strong) !important;
+  border-color: var(--theme-accent-strong) !important;
 }
 
 .btn-success {
-  background-color: #F54996 !important;
-  border-color: #F54996ff !important;
+  background-color: var(--theme-accent) !important;
+  border-color: var(--theme-accent) !important;
 }
 
 .btn-success:hover {
-  background-color: #f03087 !important;  
-  border-color: #F54996ff !important; 
+  background-color: var(--theme-accent-strong) !important;
+  border-color: var(--theme-accent-strong) !important;
 }
 
 input#duration {
@@ -117,7 +211,7 @@ input#duration {
   text-align: center;
   padding: 10px;
   font-size: 12px;
-  color: lightgrey;
+  color: var(--theme-muted);
   position: relative;
   bottom: 0;
   width: 100%;
@@ -140,8 +234,8 @@ input#duration {
 }
 
 .logout-toast {
-  background: linear-gradient(135deg, #f54996 0%, #ff7bb5 100%);
-  border: 1px solid #f7a7ca;
+  background: linear-gradient(135deg, var(--theme-accent) 0%, var(--theme-accent-strong) 100%);
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 55%, white);
   box-shadow: 0 12px 30px rgba(245, 73, 150, 0.2);
 }
 
@@ -151,8 +245,8 @@ input#duration {
 }
 
 .logout-modal .modal-content {
-  background: linear-gradient(180deg, #fff8fb 0%, #fdeef5 100%);
-  border: 1px solid #f8bfd8;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--theme-surface-elevated) 92%, white) 0%, var(--theme-surface) 100%);
+  border: 1px solid var(--theme-border);
   border-radius: 20px;
   box-shadow: 0 20px 45px rgba(245, 73, 150, 0.16);
 }
@@ -160,7 +254,7 @@ input#duration {
 .logout-modal .modal-header,
 .logout-modal .modal-footer {
   background-color: transparent;
-  border-color: #f6c7db;
+  border-color: var(--theme-border);
 }
 
 .logout-modal__header {
@@ -168,13 +262,17 @@ input#duration {
 }
 
 .logout-modal__title {
-  color: #f54996;
+  color: var(--theme-accent);
   font-size: 1.6rem;
   font-weight: 700;
 }
 
+[data-theme='dark'] .logout-modal__title {
+  color: var(--theme-text);
+}
+
 .logout-modal__body {
-  color: #6b4255;
+  color: var(--theme-text);
   font-size: 1rem;
   line-height: 1.6;
   padding: 0.5rem 1.5rem 1rem;
@@ -193,27 +291,27 @@ input#duration {
 }
 
 .logout-modal__cancel {
-  background-color: #ffffff;
-  border-color: #f3a7ca;
-  color: #c13f7d;
+  background-color: var(--theme-surface-elevated);
+  border-color: var(--theme-border);
+  color: var(--theme-text);
 }
 
 .logout-modal__cancel:hover,
 .logout-modal__cancel:focus {
-  background-color: #fff0f7;
-  border-color: #f082b5;
-  color: #a93369;
+  background-color: color-mix(in srgb, var(--theme-surface) 88%, white);
+  border-color: var(--theme-accent);
+  color: var(--theme-text);
 }
 
 .logout-modal__confirm {
-  background-color: #f54996;
-  border-color: #f54996;
+  background-color: var(--theme-accent);
+  border-color: var(--theme-accent);
 }
 
 .logout-modal__confirm:hover,
 .logout-modal__confirm:focus {
-  background-color: #e13684;
-  border-color: #e13684;
+  background-color: var(--theme-accent-strong);
+  border-color: var(--theme-accent-strong);
 }
 
 .logout-modal .btn-close {
@@ -239,4 +337,34 @@ input#duration {
 
 .signup {
   margin: 20px;
+}
+
+[data-theme='dark'] img {
+  opacity: 0.97;
+}
+
+[data-theme='dark'] .activity-card__icon {
+  background-color: #2d3447;
+  box-shadow: 0 0 0 1px #49516a;
+}
+
+[data-theme='dark'] .stat-card,
+[data-theme='dark'] .streak-card {
+  background-color: var(--theme-surface-elevated);
+  border-color: var(--theme-border);
+}
+
+[data-theme='dark'] .stat-label,
+[data-theme='dark'] .stat-value,
+[data-theme='dark'] .stat-edit-input,
+[data-theme='dark'] .streak-tooltip {
+  color: var(--theme-text);
+}
+
+[data-theme='dark'] .pencil-btn {
+  background-color: #38415a;
+}
+
+[data-theme='dark'] .pencil-btn:hover {
+  background-color: #4a5677;
 }
