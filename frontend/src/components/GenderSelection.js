@@ -1,6 +1,5 @@
 import React from 'react';
 import './genderSelection.css';
-
 import {
   FaMars,
   FaVenus,
@@ -50,9 +49,8 @@ const GenderSection = ({ selectedGender, onSelectGender }) => {
         {genders.map((gender) => (
           <div
             key={gender.label}
-            className={`gender-option ${
-              selectedGender === gender.label ? 'active' : ''
-            }`}
+            className={`gender-option ${selectedGender === gender.label ? 'active' : ''
+              }`}
             onClick={() => onSelectGender(gender.label)}
           >
 
