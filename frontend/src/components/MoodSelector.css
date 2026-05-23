@@ -15,7 +15,7 @@
 }
 
 .mood-selector__heading {
-  color: #31252A;
+  color: var(--mood-card-label-selected);
   font-size: 14px;
   font-weight: 500;
 }

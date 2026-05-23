@@ -107,6 +107,15 @@
   justify-content: center;
 }
 
+.stat-icon-svg--pencil,
+.stat-icon-svg--close {
+  color: #707070;
+}
+
+.stat-icon-svg--check {
+  color: #c92a80;
+}
+
 .stat-value-empty {
   font-size: 16px;
   font-weight: 600;
@@ -192,4 +201,13 @@
     flex: 1 1 calc(50% - 4px);
     min-width: 120px;
   }
+}
+
+[data-theme='dark'] .stat-icon-svg--pencil,
+[data-theme='dark'] .stat-icon-svg--close {
+  color: #d8e0f3;
+}
+
+[data-theme='dark'] .stat-icon-svg--check {
+  color: #f27fbd;
 }

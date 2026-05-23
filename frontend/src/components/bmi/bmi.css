@@ -1,5 +1,31 @@
 /* BMIPage CSS */
 
+:root {
+  --bmi-text: #2f2f2f;
+  --bmi-muted: #525151;
+  --bmi-surface: #ffffff;
+  --bmi-input-surface: #fafafa;
+  --bmi-input-border: #e5e7eb;
+  --bmi-title-strong: #121416;
+  --bmi-accent: #d00862;
+  --bmi-accent-soft: #f8dde6;
+  --bmi-accent-soft-hover: #fde6f1;
+  --bmi-gauge-shadow: rgba(0, 0, 0, 0.05);
+}
+
+[data-theme='dark'] {
+  --bmi-text: var(--theme-text);
+  --bmi-muted: var(--theme-muted);
+  --bmi-surface: var(--theme-surface-elevated);
+  --bmi-input-surface: #1f2533;
+  --bmi-input-border: var(--theme-border);
+  --bmi-title-strong: var(--theme-text);
+  --bmi-accent: var(--theme-accent-strong);
+  --bmi-accent-soft: #2e3345;
+  --bmi-accent-soft-hover: #38405a;
+  --bmi-gauge-shadow: rgba(0, 0, 0, 0.32);
+}
+
 .bmi-container {
   padding: 10px 10px;
 }
@@ -7,14 +33,14 @@
 .bmi-title {
   font-size: 18px;
   font-weight: 700;
-  color: #2f2f2f;
+  color: var(--bmi-text);
   text-align: center;
   letter-spacing: 0.4px;
 }
 
 .bmi-subtitle {
   font-size: 14px;
-  color: #2f2f2f;
+  color: var(--bmi-muted);
   text-align: center;
   letter-spacing: 0.4px;
   line-height: 1.5;
@@ -26,7 +52,7 @@
   display: flex;
   justify-content: space-between;
   padding: 20px;
-  background: #fff;
+  background: var(--bmi-surface);
   border-radius: 20px;
   margin: 25px auto;
   max-width: 700px;
@@ -67,7 +93,7 @@
   margin: 0;
   font-size: 18px;
   font-weight: 600;
-  color: #2f2f2f;
+  color: var(--bmi-text);
   text-align: left;
   letter-spacing: 0.5px;
 }
@@ -76,14 +102,14 @@
   margin-top: 4px;
   font-size: 13px;
   letter-spacing: 0.4px;
-  color: #2f2f2f;
+  color: var(--bmi-muted);
 }
 
 .bmi-inputs label {
   font-size: 14px;
   font-weight: 500;
   margin-bottom: 5px;
-  color: #121416;
+  color: var(--bmi-title-strong);
   display: block;
 }
 
@@ -93,8 +119,8 @@
 
   padding: 5px 14px;
   border-radius: 10px;
-  border: 2px solid #e5e7eb;
-  background: #fafafa;
+  border: 2px solid var(--bmi-input-border);
+  background: var(--bmi-input-surface);
 
   margin-bottom: 15px;
 }
@@ -110,13 +136,13 @@
 }
 
 .input-icon {
-  color: #d00862;
+  color: var(--bmi-accent);
   font-size: 16px;
 }
 
 .input-unit {
   font-size: 13px;
-  color: #525151;
+  color: var(--bmi-muted);
 }
 
 .bmi-btn {
@@ -130,8 +156,8 @@
   border: none;
   border-radius: 12px;
 
-  background: #f8dde6;
-  color: #d00862;
+  background: var(--bmi-accent-soft);
+  color: var(--bmi-accent);
 
   font-weight: 490;
   margin-top: 5px;
@@ -140,7 +166,7 @@
 }
 
 .bmi-btn:hover {
-  background: #fde6f1;
+  background: var(--bmi-accent-soft-hover);
 }
 
 .bmi-message {
@@ -190,9 +216,9 @@
 /* BMIGauge CSS*/
 
 .bmi-gauge-card {
-  background: #fff;
+  background: var(--bmi-surface);
   border-radius: 5px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 20px var(--bmi-gauge-shadow);
 
   width: 100%;
   max-width: 360px;
@@ -238,7 +264,7 @@
   font-size: 13px;
   font-weight: 500;
 
-  color: #121416;
+  color: var(--bmi-title-strong);
 
   text-align: center;
   white-space: nowrap;
@@ -343,7 +369,7 @@
 
     border-radius: 18px;
 
-    background: #ffffff;
+    background: var(--bmi-surface);
 
     box-shadow:
       0px -4px 14px rgba(0, 0, 0, 0.04),
