@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import moment from 'moment';
 import { getServiceUrl } from '../utils/getServiceUrl';
 import StatsTopCards from './StatsTopCards';
+import ExerciseLog from './ExerciseLog';
 import './statistics.css';
 
 const getStatsStorageKey = (username) => `stats_${username}`;
@@ -18,15 +19,15 @@ const readStoredStreak = (username) => {
   }
 };
 
-const computeRestDaysThisWeek = (exercises, username) => {
-  if (!Array.isArray(exercises) || !username) return 0;
+const computeRestDaysThisWeek = (exercises) => {
+  if (!Array.isArray(exercises) || exercises.length === 0) return 0;
 
   const weekStart = moment().startOf('isoWeek');
   const today = moment().startOf('day');
 
   const activeDates = new Set(
     exercises
-      .filter((exercise) => exercise.username === username && exercise.date)
+      .filter((exercise) => exercise.date)
       .map((exercise) => moment(exercise.date).startOf('day').format('YYYY-MM-DD')),
   );
 
@@ -42,18 +43,12 @@ const computeRestDaysThisWeek = (exercises, username) => {
   return restDays;
 };
 
-function getAnalyticsUrl(path) {
-  const base = getServiceUrl(5050, process.env.REACT_APP_ANALYTICS_URL);
-  return `${base}${path}`;
-}
-
-function getActivityTrackingUrl(path) {
+const getActivityTrackingUrl = (path) => {
   const base = getServiceUrl(5300, process.env.REACT_APP_API_URL);
   return `${base}${path}`;
-}
+};
 
 const Statistics = ({ currentUser }) => {
-  const [data, setData] = useState([]);
   const [exercises, setExercises] = useState([]);
   const [streak, setStreak] = useState(() => readStoredStreak(currentUser));
 
@@ -61,44 +56,32 @@ const Statistics = ({ currentUser }) => {
     setStreak(readStoredStreak(currentUser));
   }, [currentUser]);
 
-  useEffect(() => {
-    const statsUrl = getAnalyticsUrl(`/stats/${currentUser}`);
-    const exercisesUrl = getActivityTrackingUrl('/exercises');
-
-    Promise.all([axios.get(statsUrl), axios.get(exercisesUrl)])
-      .then(([statsResponse, exercisesResponse]) => {
-        setData(statsResponse.data.stats);
-        setExercises(Array.isArray(exercisesResponse.data) ? exercisesResponse.data : []);
-      })
-      .catch((error) => {
-        console.error('There was an error fetching the data!', error);
-      });
+  const fetchExercises = useCallback(async () => {
+    if (!currentUser) return;
+    try {
+      const response = await axios.get(getActivityTrackingUrl('/exercises'));
+      const all = Array.isArray(response.data) ? response.data : [];
+      setExercises(all.filter((exercise) => exercise.username === currentUser));
+    } catch (error) {
+      console.error('Failed to fetch exercises', error);
+      setExercises([]);
+    }
   }, [currentUser]);
 
-  const restDays = useMemo(
-    () => computeRestDaysThisWeek(exercises, currentUser),
-    [exercises, currentUser],
-  );
+  useEffect(() => {
+    fetchExercises();
+  }, [fetchExercises]);
 
-  const currentUserData = data.find((item) => item.username === currentUser);
+  const restDays = useMemo(() => computeRestDaysThisWeek(exercises), [exercises]);
 
   return (
     <div className="stats-page">
       <StatsTopCards currentUser={currentUser} streak={streak} restDays={restDays} />
-
-      <div className="stats-container">
-        <h4>Well done, {currentUser}! This is your overall effort:</h4>
-        {currentUserData ? (
-          currentUserData.exercises.map((item, index) => (
-            <div key={index} className="exercise-data">
-              <div><strong>{item.exerciseType}</strong></div>
-              <div>Total Duration: {item.totalDuration} min</div>
-            </div>
-          ))
-        ) : (
-          <p className="no-data-message">No data available</p>
-        )}
-      </div>
+      <ExerciseLog
+        exercises={exercises}
+        currentUser={currentUser}
+        onChanged={fetchExercises}
+      />
     </div>
   );
 };

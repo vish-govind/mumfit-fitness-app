@@ -1,54 +1,5 @@
 .stats-page {
     max-width: 720px;
     margin: 0 auto;
-}
-
-.stats-container {
-    max-width: 600px;
-    margin: auto;
-    background-color: var(--theme-surface-elevated);
-    color: var(--theme-text);
-    padding: 20px;
-    border-radius: 10px;
-    border: 1px solid var(--theme-border);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
-}
-
-.exercise-data {
-    margin-bottom: 10px;
-    padding-top: 20px;
-    border-top: 1px solid var(--theme-border);
-}
-
-.exercise-data:first-of-type {
-    border-top: none;
-}
-
-.stats-content {
-    display: flex;
-    flex-wrap: wrap;
-}
-
-.exercise-container {
-    margin-bottom: 20px;
-    width: 100%;
-}
-
-.exercise-stats {
-    display: inline-block;
-    margin-right: 15px;
-}
-
-.exercise-type {
-    display: inline;
-    margin: 0;
-}
-
-.total-duration {
-    display: inline;
-    margin-left: 5px;
-}
-
-.no-data-message {
-    color: var(--theme-muted);
+    padding-bottom: 32px;
 }
