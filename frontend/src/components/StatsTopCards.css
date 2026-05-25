@@ -1,0 +1,412 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap');
+
+.stats-top-cards {
+  --stats-card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+
+  --stats-streak-bg: linear-gradient(135deg, #e942a2 0%, #d23791 100%);
+  --stats-streak-title: rgba(252, 252, 252, 0.8);
+  --stats-streak-number: #fcfcfc;
+  --stats-streak-unit: rgba(252, 252, 252, 0.7);
+  --stats-streak-message: rgba(252, 252, 252, 0.7);
+  --stats-streak-icon-bg: rgba(252, 252, 252, 0.2);
+  --stats-streak-icon-fg: #fcfcfc;
+  --stats-streak-deco: rgba(252, 252, 252, 0.05);
+  --stats-streak-freeze-bg: rgba(252, 252, 252, 0.1);
+  --stats-streak-freeze-hover: rgba(252, 252, 252, 0.2);
+  --stats-streak-tooltip-bg: #31252a;
+  --stats-streak-tooltip-text: #fcfcfc;
+
+  --stats-water-bg: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  --stats-water-title: #1565c0;
+  --stats-water-number: #1565c0;
+  --stats-water-unit: #1976d2;
+  --stats-water-message: #1976d2;
+  --stats-water-icon-bg: rgba(33, 150, 243, 0.15);
+  --stats-water-icon-fg: #2196f3;
+  --stats-water-control-hover: rgba(33, 150, 243, 0.2);
+  --stats-water-control-fg: #2196f3;
+  --stats-water-control-disabled: rgba(33, 150, 243, 0.35);
+
+  --stats-rest-bg: linear-gradient(135deg, rgba(252, 195, 232, 0.6) 0%, rgba(255, 225, 239, 0.6) 100%);
+  --stats-rest-title: #31252a;
+  --stats-rest-subtitle: #6d5f65;
+  --stats-rest-number: #31252a;
+  --stats-rest-unit: #6d5f65;
+  --stats-rest-icon-bg: rgba(200, 142, 194, 0.2);
+  --stats-rest-icon-fg: #c88ec3;
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.stats-top-card {
+  position: relative;
+  padding: 16px;
+  border-radius: 16px;
+  box-shadow: var(--stats-card-shadow);
+  text-align: left;
+}
+
+.stats-top-card__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.stats-top-card__label {
+  margin: 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.stats-top-card__value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 0 4px;
+}
+
+.stats-top-card__value-num {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.stats-top-card__value-unit {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.stats-top-card__helper {
+  margin: 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+/* ── Streak card ── */
+
+.stats-top-card--streak {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--stats-streak-bg);
+  color: var(--stats-streak-number);
+}
+
+.stats-top-card__deco-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.stats-top-card__deco {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  right: -40px;
+  top: -40px;
+  border-radius: 50%;
+  background: var(--stats-streak-deco);
+}
+
+.stats-top-card__streak-main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+}
+
+.stats-top-card__label--streak {
+  color: var(--stats-streak-title);
+}
+
+.stats-top-card__icon-badge--streak {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--stats-streak-icon-bg);
+  color: var(--stats-streak-icon-fg);
+}
+
+.stats-top-card__value-num {
+  color: var(--stats-streak-number);
+}
+
+.stats-top-card__value-unit {
+  color: var(--stats-streak-unit);
+}
+
+.stats-top-card__helper--streak {
+  color: var(--stats-streak-message);
+}
+
+.stats-top-card__freeze-wrap {
+  z-index: 1;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.stats-top-card__freeze-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 20px;
+  background: var(--stats-streak-freeze-bg);
+  color: var(--stats-streak-number);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.stats-top-card__freeze-btn:hover,
+.stats-top-card__freeze-btn:focus-visible {
+  background: var(--stats-streak-freeze-hover);
+  outline: none;
+}
+
+.stats-top-card__tooltip {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--stats-streak-tooltip-bg);
+  color: var(--stats-streak-tooltip-text);
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.35;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+  pointer-events: none;
+}
+
+.stats-top-card__tooltip-title {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.stats-top-card__tooltip-body {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(252, 252, 252, 0.85);
+}
+
+.stats-top-card__freeze-wrap:hover .stats-top-card__tooltip,
+.stats-top-card__tooltip--open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+/* ── Water card ── */
+
+.stats-top-card--water {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 148px;
+  background: var(--stats-water-bg);
+}
+
+.stats-top-card__water-main {
+  flex: 1;
+}
+
+.stats-top-card__label--water {
+  color: var(--stats-water-title);
+}
+
+.stats-top-card__icon-badge--water {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 10px;
+  border-radius: 50%;
+  background: var(--stats-water-icon-bg);
+  color: var(--stats-water-icon-fg);
+}
+
+.stats-top-card__value-num--water {
+  color: var(--stats-water-number);
+}
+
+.stats-top-card__value-unit--water {
+  color: var(--stats-water-unit);
+}
+
+.stats-top-card__helper--water {
+  color: var(--stats-water-message);
+}
+
+.stats-top-card__water-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.stats-top-card__control-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: none;
+  border-radius: 20px;
+  background: transparent;
+  color: var(--stats-water-control-fg);
+  cursor: pointer;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.stats-top-card__control-btn:hover:not(:disabled),
+.stats-top-card__control-btn:focus-visible:not(:disabled) {
+  background: var(--stats-water-control-hover);
+  outline: none;
+}
+
+.stats-top-card__control-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  color: var(--stats-water-control-disabled);
+}
+
+/* ── Rest days card ── */
+
+.stats-top-card--rest {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--stats-rest-bg);
+}
+
+.stats-top-card__rest-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.stats-top-card__icon-badge--rest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--stats-rest-icon-bg);
+  color: var(--stats-rest-icon-fg);
+}
+
+.stats-top-card__body--rest {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stats-top-card__label--rest {
+  color: var(--stats-rest-title);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.stats-top-card__helper--rest {
+  color: var(--stats-rest-subtitle);
+  font-size: 14px;
+}
+
+.stats-top-card__rest-value {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  flex-shrink: 0;
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.1;
+}
+
+.stats-top-card__rest-num {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--stats-rest-number);
+}
+
+.stats-top-card__rest-unit {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--stats-rest-unit);
+}
+
+[data-theme='dark'] .stats-top-cards {
+  --stats-streak-bg: linear-gradient(135deg, #ad1f6b 0%, #8e1858 100%);
+  --stats-streak-tooltip-bg: #1a1f2d;
+  --stats-streak-tooltip-text: var(--theme-text);
+
+  --stats-water-bg: linear-gradient(135deg, #1a3a52 0%, #243447 100%);
+  --stats-water-title: #90caf9;
+  --stats-water-number: #90caf9;
+  --stats-water-unit: #64b5f6;
+  --stats-water-message: #64b5f6;
+  --stats-water-icon-bg: rgba(33, 150, 243, 0.25);
+  --stats-water-control-hover: rgba(33, 150, 243, 0.3);
+  --stats-water-control-fg: #64b5f6;
+  --stats-water-control-disabled: rgba(100, 181, 246, 0.4);
+
+  --stats-rest-bg: linear-gradient(135deg, rgba(173, 31, 107, 0.32) 0%, rgba(231, 84, 158, 0.18) 100%);
+  --stats-rest-title: var(--theme-text);
+  --stats-rest-subtitle: var(--theme-muted);
+  --stats-rest-number: var(--theme-text);
+  --stats-rest-unit: var(--theme-muted);
+  --stats-rest-icon-bg: rgba(200, 142, 194, 0.22);
+  --stats-rest-icon-fg: #e8a8de;
+}
+
+@media (max-width: 640px) {
+  .stats-top-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-top-card--rest {
+    align-items: flex-start;
+  }
+
+  .stats-top-card__rest-value {
+    align-self: flex-end;
+  }
+}
