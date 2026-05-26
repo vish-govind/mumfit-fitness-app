@@ -1,4 +1,22 @@
 .daily-section {
+    --daily-text: #2f2f2f;
+    --daily-muted: #5c5b5b;
+    --daily-surface: #fff;
+    --daily-accent: #d10d65;
+    --daily-accent-soft: #f8dde6;
+    --daily-divider: #d62d79;
+}
+
+[data-theme='dark'] .daily-section {
+    --daily-text: var(--theme-text);
+    --daily-muted: var(--theme-muted);
+    --daily-surface: var(--theme-surface-elevated);
+    --daily-accent: var(--theme-accent-strong);
+    --daily-accent-soft: #30384d;
+    --daily-divider: #6d7694;
+}
+
+.daily-section {
     margin-top: 10px;
 }
 
@@ -6,14 +24,14 @@
     font-size: 17px;
     font-weight: 700;
     line-height: 1.2;
-    color: #2f2f2f;
+    color: var(--daily-text);
     margin: 0px 20px 6px;
     text-align: left;
     letter-spacing: 0.1px;
 }
 
 .daily-subtitle {
-    color: #2f2f2f;
+    color: var(--daily-muted);
     text-align: left;
     font-size: 13px;
     margin: 0px 20px 22px;
@@ -30,7 +48,7 @@
 .daily-card {
     flex: 1;
     min-width: 280px;
-    background: #fff;
+    background: var(--daily-surface);
     border-radius: 18px;
     padding: 18px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
@@ -47,8 +65,8 @@
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background: #f8dde6;
-    color: #d10d65;
+    background: var(--daily-accent-soft);
+    color: var(--daily-accent);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -57,7 +75,7 @@
 }
 
 .daily-card h4 {
-    color: #2f2f2f;
+    color: var(--daily-text);
     margin: 0;
     font-size: 17px;
     font-weight: 700;
@@ -67,7 +85,7 @@
 .daily-value {
     font-size: 42px;
     font-weight: 500;
-    color: #d11a6c;
+    color: var(--daily-accent);
     margin-bottom: 5px;
 }
 
@@ -77,7 +95,7 @@
 
 .divider {
     height: 1px;
-    background: #d62d79;
+    background: var(--daily-divider);
     margin: 16px 0;
 }
 
@@ -91,8 +109,8 @@
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: #f8dde6;
-    color: #d10d65;
+    background: var(--daily-accent-soft);
+    color: var(--daily-accent);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -102,7 +120,7 @@
 }
 
 .card-description p {
-    color: #2f2f2f;
+    color: var(--daily-text);
     line-height: 1.5;
     font-size: 13px;
     text-align: left;
@@ -113,7 +131,7 @@
 
 .health-tip {
     margin: 30px 5px 12px;
-    background: #fff;
+    background: var(--daily-surface);
     border-radius: 18px;
     padding: 20px;
     display: flex;
@@ -125,8 +143,8 @@
     width: 47px;
     height: 47px;
     border-radius: 50%;
-    background: #f3c6d5;
-    color: #d10d65;
+    background: var(--daily-accent-soft);
+    color: var(--daily-accent);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -135,7 +153,7 @@
 }
 
 .health-tip h4 {
-    color: #d10d65;
+    color: var(--daily-accent);
     margin: 0 0 8px;
     text-align: left;
     font-size: 18px;
@@ -143,7 +161,7 @@
 }
 
 .health-tip p {
-    color: #2f2f2f;
+    color: var(--daily-text);
     line-height: 1.5;
     text-align: left;
     font-size: 13px;
@@ -158,7 +176,7 @@
 
 .note-text {
     font-size: 11px;
-    color: #5c5b5b;
+    color: var(--daily-muted);
     text-align: left;
     margin: 12px;
 }

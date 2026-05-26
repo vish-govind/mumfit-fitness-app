@@ -1,0 +1,85 @@
+import React from 'react';
+import './womensHealthSection.css';
+
+import {
+  FaHeartbeat,
+  FaBaby,
+  FaBabyCarriage
+} from "react-icons/fa";
+
+const WomensHealthSection = ({
+  isPregnant,
+  isBreastfeeding,
+  onTogglePregnant,
+  onToggleBreastfeeding,
+}) => {
+  return (
+    <div className="women-health-card">
+
+      <div className="women-header">
+
+        <div className="women-icon">
+          <FaHeartbeat />
+        </div>
+
+        <h3>Motherhood Wellness</h3>
+
+      </div>
+
+      <div className="health-row">
+
+        <div className="health-left">
+
+          <div className="health-circle">
+            <FaBaby />
+          </div>
+
+          <div>
+            <h4>Pregnant</h4>
+            <p>Are you currently pregnant?</p>
+          </div>
+
+        </div>
+
+        <label className="switch">
+          <input
+            type="checkbox"
+            checked={isPregnant}
+            onChange={onTogglePregnant}
+          />
+          <span className="slider"></span>
+        </label>
+
+      </div>
+
+      <div className="health-row">
+
+        <div className="health-left">
+
+          <div className="health-circle">
+            <FaBabyCarriage />
+          </div>
+
+          <div>
+            <h4>Breastfeeding</h4>
+            <p>Are you currently breastfeeding?</p>
+          </div>
+
+        </div>
+
+        <label className="switch">
+          <input
+            type="checkbox"
+            checked={isBreastfeeding}
+            onChange={onToggleBreastfeeding}
+          />
+          <span className="slider"></span>
+        </label>
+
+      </div>
+
+    </div>
+  );
+};
+
+export default WomensHealthSection;

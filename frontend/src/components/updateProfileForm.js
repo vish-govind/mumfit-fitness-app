@@ -2,6 +2,7 @@
 
 import './updateProfileForm.css';
 import React, { useState, useEffect } from 'react';
+import { FaUserEdit } from "react-icons/fa";
 import { getProfile, updateProfile } from '../api';
 
 const validateEmailFormat = (email) => {
@@ -82,8 +83,13 @@ const UpdateProfileForm = ({ currentUser }) => {
     <div className="figma-container">
       <div className="gray-card">
         <div className="figma-heading">
+          <div className="personal-info-icon">
+            <FaUserEdit />
+          </div>
+           <div className="figma-heading-text">
           <div className="figma-title">Personal Information</div>
-          <div>Update your personal details and contact information</div>
+          <div className="figma-subtitle">Update your personal details and contact information</div>
+        </div>
         </div>
         <form className="figma-form" onSubmit={handleSave}>
           {/* Row 1: Name */}

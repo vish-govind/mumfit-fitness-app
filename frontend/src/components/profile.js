@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import UpdateProfileForm from './updateProfileForm';
 import PersonalStats from './PersonalStats';
 import ProfileHeader from './ProfileHeader';
+import GenderSection from './GenderSelection';
+import WomensHealthSection from './WomensHealthSection';
 
 const getStorageKey = (username) => `stats_${username}`;
 
@@ -10,6 +12,9 @@ const defaultStats = {
   weight: null,
   height: null,
   streak: 0,
+  gender: '',
+  isPregnant: false,
+  isBreastfeeding: false,
 };
 
 const Profile = ({ currentUser }) => {
@@ -41,6 +46,32 @@ const Profile = ({ currentUser }) => {
         streak={stats.streak}
         onEditStat={handleEditStat}
       />
+
+      {/* Gender Section */}
+      <GenderSection
+        selectedGender={stats.gender}
+        onSelectGender={(gender) =>
+          handleEditStat('gender', gender)
+        }
+      />
+
+      {/* Women's Health Section */}
+      {stats.gender === 'FEMALE' && (
+        <WomensHealthSection
+          isPregnant={stats.isPregnant}
+          isBreastfeeding={stats.isBreastfeeding}
+          onTogglePregnant={() =>
+            handleEditStat('isPregnant', !stats.isPregnant)
+          }
+          onToggleBreastfeeding={() =>
+            handleEditStat(
+              'isBreastfeeding',
+              !stats.isBreastfeeding
+            )
+          }
+        />
+      )}
+
       <UpdateProfileForm currentUser={currentUser} />
 
     </div>

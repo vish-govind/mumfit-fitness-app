@@ -1,0 +1,202 @@
+.gender-card {
+    background:transparent;
+    border-radius: 18px;
+    padding: 12px;
+    margin: 24px 0;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+}
+
+.section-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 6px;
+     padding: 12px;
+}
+
+.heading-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #f8dbe8;
+    color: #f62d87;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.gender-card h3 {
+    color: #2f2f2f;
+    font-size: 16px;
+    font-weight: 550;
+    margin-bottom: 4px;
+    text-align: left;
+    letter-spacing: 0.5px;
+    
+}
+
+.gender-card p {
+    color: #2f2f2f;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: left;
+    letter-spacing: 0.5px;
+
+}
+
+.gender-options {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.gender-option {
+    position: relative;
+    border: 2px solid #ececec;
+    border-radius: 22px;
+    padding: 15px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.gender-option:hover {
+    transform: translateY(-4px);
+    border-color: #f62d87;
+}
+
+.gender-option.active {
+    border-color: #f62d87;
+    background: linear-gradient(
+      to bottom,
+      #fff7fb,
+      #fff
+    );
+}
+
+.gender-icon {
+    font-size: 40px;
+    margin-bottom: 18px;
+}
+
+.gender-option span {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: #2f2f2f;
+}
+
+.male {
+    color: #64a0e6;
+}
+
+.female {
+    color: #d20863;
+}
+
+.nonbinary {
+    color: #874cdf;
+}
+
+.neutral {
+    color: #929eb2;
+}
+
+
+@media (max-width: 768px) {
+
+    .gender-card {
+        padding: 16px;
+        margin: 18px 0;
+    }
+
+    .section-heading {
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .heading-icon {
+        width: 44px;
+        height: 44px;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    .gender-card h3 {
+        font-size: 16px;
+        margin-bottom: 4px;
+    }
+
+    .gender-card p {
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    .gender-options {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+    }
+
+    .gender-option {
+        padding: 18px 10px;
+        border-radius: 18px;
+    }
+
+    .gender-icon {
+        font-size: 34px;
+        margin-bottom: 12px;
+    }
+
+    .gender-option span {
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+}
+
+[data-theme='dark'] .gender-card {
+    background: rgba(32, 38, 58, 0.85);
+    border: 1px solid #2f3a52;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+}
+
+[data-theme='dark'] .gender-card h3 {
+    color: #ffffff;
+}
+
+[data-theme='dark'] .gender-card p {
+    color: #c7d0e0;
+}
+
+[data-theme='dark'] .gender-option {
+    background: #252d42;
+    border: 1px solid #3a4661;
+}
+
+[data-theme='dark'] .gender-option span {
+    color: #f3f6fc;
+}
+
+[data-theme='dark'] .gender-option:hover {
+    border-color: #f62d87;
+    background: #2d3650;
+}
+
+[data-theme='dark'] .gender-option.active {
+    border: 2px solid #f62d87;
+    background: linear-gradient(
+      to bottom,
+      rgba(246, 45, 135, 0.12),
+      rgba(246, 45, 135, 0.03)
+    );
+}
+
+[data-theme='dark'] .heading-icon {
+    background: rgba(246, 45, 135, 0.15);
+}
+
+[data-theme='dark'] .neutral {
+    color: #b4bdd1;
+}
