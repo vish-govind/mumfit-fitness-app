@@ -9,7 +9,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.healthservice.bmi.model.BmiResponse;
 import com.healthservice.bmi.service.HealthService;
+import org.springframework.web.bind.annotation.CrossOrigin;
 
+@CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/api/health")
 public class HealthController {

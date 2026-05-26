@@ -1,14 +1,16 @@
 import React from 'react';
-import { FaFireAlt, FaTint, FaLightbulb } from 'react-icons/fa';
+import {
+    FaFireAlt,
+    FaTint,
+    FaLightbulb
+} from 'react-icons/fa';
 import './dailyRecommendations.css';
 import healthTip from '../../img/health_tip.png';
 
-function DailyRecommendations() {
-
-    const calories = 1800;
-    const water = 1.6;
+function DailyRecommendations({ calories, water }) {
 
     return (
+
         <div className="daily-section">
 
             <h2 className="daily-title">
@@ -16,7 +18,7 @@ function DailyRecommendations() {
             </h2>
 
             <p className="daily-subtitle">
-                Personalized daily targets based on your age, weight and activity level.
+                Personalized daily targets based on your age, height, weight and activity level.
             </p>
 
             <div className="daily-cards">
@@ -30,16 +32,24 @@ function DailyRecommendations() {
                             <FaFireAlt />
                         </div>
 
-                        <h4>Calorie Intake</h4>
+                        <h4>
+                            Calorie Intake
+                        </h4>
 
                     </div>
 
                     <div className="daily-value">
+
                         {calories}
-                        <span> kcal</span>
+
+                        <span>
+                            {" "}kcal
+                        </span>
+
                     </div>
 
                     <div className="divider"></div>
+
                     <div className="card-description">
 
                         <div className="small-icon">
@@ -63,17 +73,26 @@ function DailyRecommendations() {
                             <FaTint />
                         </div>
 
-                        <h4>Water Intake</h4>
+                        <h4>
+                            Water Intake
+                        </h4>
 
                     </div>
 
                     <div className="daily-value">
+
                         {water}
-                        <span> L</span>
+
+                        <span>
+                            {" "}L
+                        </span>
+
                     </div>
 
                     <div className="divider"></div>
+
                     <div className="card-description">
+
                         <div className="small-icon">
                             <FaTint />
                         </div>
@@ -81,6 +100,7 @@ function DailyRecommendations() {
                         <p>
                             Recommended daily water intake to stay hydrated and healthy.
                         </p>
+
                     </div>
 
                 </div>
@@ -96,14 +116,14 @@ function DailyRecommendations() {
 
                 <div>
 
-                    <h4>Health Tip</h4>
+                    <h4>
+                        Health Tip
+                    </h4>
 
                     <p>
                         A balanced diet and regular movement are key to a healthy lifestyle.
                         Stay consistent and listen to your body.
                     </p>
-
-
 
                 </div>
 
@@ -115,16 +135,11 @@ function DailyRecommendations() {
 
             </div>
 
-
-
             <p className="note-text">
-                Note: Calorie and water recommendations are estimates and should not replace professional medical advice.
+           Note: Calorie and water recommendations are estimates and should not replace professional medical advice; if pregnant or breastfeeding, consult your doctor before following these recommendations.
             </p>
 
-
-        </div >
-
-
+        </div>
     );
 }
 
