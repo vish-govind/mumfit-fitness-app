@@ -22,7 +22,16 @@ const WomensHealthSection = ({
           <FaHeartbeat />
         </div>
 
-        <h3>Motherhood Wellness</h3>
+        <div className="women-header-text">
+
+          <h3>Motherhood Wellness</h3>
+
+          <p>
+            Pregnancy and breastfeeding may increase
+            your daily calorie needs.
+          </p>
+
+        </div>
 
       </div>
 

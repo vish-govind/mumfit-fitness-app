@@ -4,6 +4,7 @@ import PersonalStats from './PersonalStats';
 import ProfileHeader from './ProfileHeader';
 import GenderSection from './GenderSelection';
 import WomensHealthSection from './WomensHealthSection';
+import ActivityLevelSelector from './ActivityLevelSelector';
 
 const getStorageKey = (username) => `stats_${username}`;
 
@@ -15,6 +16,7 @@ const defaultStats = {
   gender: '',
   isPregnant: false,
   isBreastfeeding: false,
+  activityLevel: 'MODERATE',
 };
 
 const Profile = ({ currentUser }) => {
@@ -36,8 +38,8 @@ const Profile = ({ currentUser }) => {
 
   return (
     <div className="componentContainer profile-container">
-    
-     <ProfileHeader currentUser={currentUser} />
+
+      <ProfileHeader currentUser={currentUser} />
 
       <PersonalStats
         age={stats.age}
@@ -71,6 +73,13 @@ const Profile = ({ currentUser }) => {
           }
         />
       )}
+
+      <ActivityLevelSelector
+        selectedActivity={stats.activityLevel}
+        onSelectActivity={(activity) =>
+          handleEditStat('activityLevel', activity)
+        }
+      />
 
       <UpdateProfileForm currentUser={currentUser} />
 

@@ -1,0 +1,470 @@
+.activity-section {
+  padding: 8px 0 0;
+  margin: 28px 10px;
+}
+
+/* Header */
+
+.activity-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+
+  margin-bottom: 20px;
+  margin-left: 8px;
+}
+
+.activity-main-icon {
+  width: 52px;
+  height: 52px;
+
+  border-radius: 50%;
+
+  background: #FFE3F0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #f62d87;
+
+  font-size: 22px;
+
+  flex-shrink: 0;
+}
+
+.activity-title-group h3 {
+  margin: 0;
+
+  color: #2f2f2f;
+
+  text-align: left;
+
+  font-size: 18px;
+  font-weight: 600;
+
+  margin-bottom: 5px;
+}
+
+.activity-title-group p {
+  margin: 0;
+
+  color: #2f2f2f;
+
+  font-size: 12px;
+
+  line-height: 1.5;
+
+  text-align: left;
+
+  letter-spacing: 0.5px;
+}
+
+/* Slider */
+
+.activity-slider-wrapper {
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+}
+
+.activity-slider {
+  display: flex;
+
+  gap: 14px;
+
+  overflow-x: auto;
+
+  scroll-behavior: smooth;
+
+  flex: 1;
+
+  padding: 3px;
+
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.activity-slider::-webkit-scrollbar {
+  display: none;
+}
+
+/* Arrows */
+
+.slider-arrow {
+  border: none;
+
+  background: transparent;
+
+  color: #F54996;
+
+  font-size: 24px;
+
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: 0.2s ease;
+
+  padding: 0;
+}
+
+.slider-arrow:hover {
+  transform: scale(1.08);
+}
+
+/* Cards */
+
+.activity-card {
+  flex: 0 0 auto;
+
+  width: 145px;
+  height: 130px;
+
+  background: white;
+
+  border: 1px solid #E9E2E6;
+  border-radius: 20px;
+
+  padding: 14px 8px;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+
+  cursor: pointer;
+
+  transition: all 0.22s ease;
+}
+
+.activity-card:hover {
+  transform: translateY(-2px);
+
+  border: 2px solid #F54996;
+
+  box-shadow: 0 4px 12px rgba(245, 73, 150, 0.08);
+}
+
+.activity-card.selected {
+  border-color: #f62d87;
+
+  background: linear-gradient(to bottom,
+      #fff7fb,
+      #fff);
+
+  box-shadow: 0 4px 12px rgba(245, 73, 150, 0.10);
+}
+
+/* Icons */
+
+.activity-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 34px;
+
+  margin-bottom: 14px;
+
+  line-height: 1;
+}
+
+/* Card Text */
+
+.activity-card h4 {
+  margin: 0;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  color: #2f2f2f;
+
+  line-height: 1.4;
+}
+
+/* Summary */
+
+.activity-summary {
+  margin-top: 24px;
+
+  border: 1.5px dashed #F54996;
+  border-radius: 22px;
+
+  background: linear-gradient(to bottom,
+      #fff7fb,
+      #fff);
+
+  padding: 4px 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 18px;
+}
+
+/* Summary Icon */
+
+.summary-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-left: 6px;
+
+  font-size: 30px;
+
+  flex-shrink: 0;
+}
+
+/* Summary Content */
+
+.summary-content {
+  flex: 1;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+
+  padding-top: 6px;
+}
+
+.summary-content h4 {
+  margin: 2px 0 0;
+
+  font-size: 16px;
+  font-weight: 600;
+
+  color: #2f2f2f;
+
+  letter-spacing: 1.0px;
+}
+
+.summary-content p {
+  margin-top: 2px;
+
+  font-size: 14px;
+  font-weight: 500;
+
+  color: #3a3638;
+
+  text-align: center;
+
+  letter-spacing: 1.0px;
+}
+
+/* Days */
+
+.summary-days {
+  min-width: 120px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+}
+
+.summary-days strong {
+  font-size: 17px;
+  font-weight: 700;
+
+  line-height: 1.3;
+  letter-spacing: 0.5px;
+  text-align: center;
+}
+
+/* Dark Theme */
+
+[data-theme='dark'] .activity-title-group h3,
+[data-theme='dark'] .summary-content h4,
+[data-theme='dark'] .activity-card h4 {
+  color: #ffffff;
+}
+
+[data-theme='dark'] .activity-title-group p,
+[data-theme='dark'] .summary-content p {
+  color: #b8c2d9;
+}
+
+[data-theme='dark'] .activity-main-icon {
+  background: rgba(246, 45, 135, 0.14);
+}
+
+[data-theme='dark'] .activity-card {
+  background: rgba(32, 38, 58, 0.88);
+
+  border: 1px solid #3d4760;
+
+  box-shadow: none;
+}
+
+[data-theme='dark'] .activity-card.selected {
+  background: rgba(43, 49, 72, 0.96);
+
+  border-color: #f62d87;
+
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+[data-theme='dark'] .activity-card:hover {
+  border-color: #f62d87;
+}
+
+[data-theme='dark'] .activity-summary {
+  background: rgba(32, 38, 58, 0.92);
+
+  border: 1.5px dashed #f62d87;
+
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+}
+
+[data-theme='dark'] .slider-arrow {
+  color: #ff5ca8;
+}
+
+
+/* Mobile */
+
+@media (max-width: 768px) {
+
+  .activity-section {
+    margin: 24px 4px;
+  }
+
+  /* Header */
+
+  .activity-header {
+    gap: 14px;
+
+    margin-left: 2px;
+    margin-bottom: 18px;
+  }
+
+  .activity-main-icon {
+    width: 44px;
+    height: 44px;
+
+    font-size: 18px;
+
+    flex-shrink: 0;
+  }
+
+  .activity-title-group h3 {
+    font-size: 17px;
+
+    margin-bottom: 4px;
+  }
+
+  .activity-title-group p {
+    font-size: 12px;
+
+    line-height: 1.6;
+
+    max-width: 210px;
+  }
+
+  /* Slider */
+
+  .activity-slider-wrapper {
+    gap: 4px;
+  }
+
+  .activity-slider {
+    gap: 12px;
+  }
+
+  .activity-card {
+    width: 110px;
+    height: 115px;
+
+    border-radius: 18px;
+
+    padding: 12px 6px;
+  }
+
+  .activity-card-icon {
+    font-size: 30px;
+
+    margin-bottom: 12px;
+  }
+
+  .activity-card h4 {
+    font-size: 11px;
+
+    line-height: 1.5;
+  }
+
+  /* Arrows */
+
+  .slider-arrow {
+    font-size: 22px;
+  }
+
+  /* Summary */
+
+  .activity-summary {
+    margin-top: 22px;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+
+    gap: 12px;
+
+    padding: 22px 18px;
+  }
+
+  .summary-icon {
+    margin-left: 0;
+
+    font-size: 34px;
+  }
+
+  .summary-content {
+    padding-top: 0;
+  }
+
+  .summary-content h4 {
+    font-size: 16px;
+
+    line-height: 1.4;
+  }
+
+  .summary-content p {
+    font-size: 14px;
+
+    line-height: 1.7;
+
+    margin-top: 6px;
+
+    max-width: 240px;
+  }
+
+  .summary-days {
+    min-width: unset;
+
+    margin-top: 2px;
+  }
+
+  .summary-days strong {
+    font-size: 17px;
+
+    line-height: 1.5;
+  }
+
+}
