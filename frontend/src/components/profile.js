@@ -16,7 +16,7 @@ const defaultStats = {
   gender: '',
   isPregnant: false,
   isBreastfeeding: false,
-  activityLevel: 'MODERATE',
+  activityLevel: 'MODERATELY_ACTIVE',
 };
 
 const Profile = ({ currentUser }) => {
