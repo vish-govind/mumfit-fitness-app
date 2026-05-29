@@ -12,8 +12,8 @@ function BMIPage() {
         calories: 1550,
         water: 2.3
     });
-    const [pregnant] = useState(false);
-    const [breastFeeding] = useState(false);
+  const pregnant = true;
+   const breastFeeding = false;
 
 
     return (
@@ -31,8 +31,8 @@ function BMIPage() {
             <DailyRecommendations
                 calories={bmiData.calories}
                 water={bmiData.water}
-                pregnant={true}
-                breastFeeding={false} />
+                pregnant={pregnant}
+                breastFeeding={breastFeeding} />
 
         </div>
     );

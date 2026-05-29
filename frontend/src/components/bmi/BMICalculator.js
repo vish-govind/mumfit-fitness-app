@@ -10,7 +10,7 @@ import bmiIcon from '../../img/BMI_Calculator.png';
 function BMICalculator({ bmiData, setBmiData }) {
 
     // INPUT STATE
-    const [age, setAge] = useState(25);
+    const age = 25;
 
     const [height, setHeight] = useState(165);
 
