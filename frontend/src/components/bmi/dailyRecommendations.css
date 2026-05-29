@@ -127,6 +127,14 @@
     margin: 0;
 }
 
+.medical-warning {
+    font-size: 11px;
+    color: var(--daily-muted);
+    text-align: left;
+    margin: 15px;
+}
+
+
 /* HEALTH TIP */
 
 .health-tip {
@@ -178,7 +186,7 @@
     font-size: 11px;
     color: var(--daily-muted);
     text-align: left;
-    margin: 12px;
+    margin: 13px;
 }
 
 /* MOBILE VIEW */

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import BMIGauge from './BMIGauge';
 import './bmi.css';
+import { getHealthRecommendations } from '../../api';
 import { LuRefreshCcw } from "react-icons/lu";
 import { FiUser } from "react-icons/fi";
 import { FiShoppingBag } from "react-icons/fi";
@@ -10,29 +11,47 @@ function BMICalculator({ bmiData, setBmiData }) {
 
     // INPUT STATE
     const [age, setAge] = useState(25);
+
     const [height, setHeight] = useState(165);
+
     const [weight, setWeight] = useState(62);
+
+    const [gender] = useState("FEMALE");
+
+    const [activityLevel] = useState("MODERATELY_ACTIVE");
+
+    const [pregnant] = useState(false);
+
+    const [breastFeeding] = useState(false);
+
+    const [heightError, setHeightError] = useState('');
+
+    const [weightError, setWeightError] = useState('');
 
     // API CALL
     const calculateBMI = async () => {
 
         try {
 
-            const response = await fetch(
-                `http://localhost:8083/api/health/bmi?height=${height}&weight=${weight}&age=${age}`
-            );
+            setHeightError('');
+            setWeightError('');
 
-            if (!response.ok) {
-                throw new Error("Failed to fetch BMI data");
-            }
+            const data = await getHealthRecommendations({
+                height: Number(height),
+                weight: Number(weight),
+                age: Number(age),
+                gender,
+                activityLevel,
+                pregnant,
+                breastFeeding
+            });
 
-            // BACKEND RESPONSE
-            const data = await response.json();
             console.log(data);
-            // UPDATE PARENT STATE
+
             setBmiData({
                 bmi: data.bmi,
                 category: data.category,
+                bmr: data.bmr,
                 calories: data.recommendedCalories,
                 water: data.recommendedWaterLiters
             });
@@ -40,8 +59,19 @@ function BMICalculator({ bmiData, setBmiData }) {
         } catch (error) {
 
             console.error(error);
-            alert(error.message);
 
+            const errorMessage =
+                error?.response?.data?.message ||
+                error.message ||
+                "Failed to fetch health recommendations";
+
+            if (errorMessage.toLowerCase().includes('height')) {
+                setHeightError(errorMessage);
+            }
+
+            if (errorMessage.toLowerCase().includes('weight')) {
+                setWeightError(errorMessage);
+            }
         }
     };
 
@@ -79,7 +109,7 @@ function BMICalculator({ bmiData, setBmiData }) {
             };
         }
 
-        if (bmiData.bmi < 25) {
+        if (bmiData.bmi < 25.0) {
             return {
                 background: '#eef8eb',
                 border: '#dcefd6',
@@ -88,7 +118,7 @@ function BMICalculator({ bmiData, setBmiData }) {
             };
         }
 
-        if (bmiData.bmi < 30) {
+        if (bmiData.bmi < 30.0) {
             return {
                 background: '#fff5e9',
                 border: '#ffe2ba',
@@ -145,7 +175,10 @@ function BMICalculator({ bmiData, setBmiData }) {
                     <input
                         type="number"
                         value={height}
-                        onChange={(e) => setHeight(e.target.value)}
+                        onChange={(e) => {
+                            setHeight(e.target.value);
+                            setHeightError('');
+                        }}
                     />
 
                     <span className="input-unit">
@@ -153,6 +186,12 @@ function BMICalculator({ bmiData, setBmiData }) {
                     </span>
 
                 </div>
+
+                {heightError && (
+                    <p className="field-error">
+                        {heightError}
+                    </p>
+                )}
 
                 {/* WEIGHT */}
                 <label>Weight</label>
@@ -164,7 +203,10 @@ function BMICalculator({ bmiData, setBmiData }) {
                     <input
                         type="number"
                         value={weight}
-                        onChange={(e) => setWeight(e.target.value)}
+                        onChange={(e) => {
+                            setWeight(e.target.value);
+                            setWeightError('');
+                        }}
                     />
 
                     <span className="input-unit">
@@ -172,6 +214,12 @@ function BMICalculator({ bmiData, setBmiData }) {
                     </span>
 
                 </div>
+
+                {weightError && (
+                    <p className="field-error">
+                        {weightError}
+                    </p>
+                )}
 
                 {/* BUTTON */}
                 <button

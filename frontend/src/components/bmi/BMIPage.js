@@ -1,20 +1,20 @@
 import React, { useState } from 'react';
 import BMICalculator from './BMICalculator';
 import DailyRecommendations from './DailyRecommendations';
-import ActivityLevelSelector from './ActivityLevelSelector';
 import './bmi.css';
 
 function BMIPage() {
 
-     const [activityLevel, setActivityLevel] =
-        useState("MODERATELY_ACTIVE");
-
     const [bmiData, setBmiData] = useState({
         bmi: 22.8,
         category: "Normal",
+        bmr: 0,
         calories: 1550,
         water: 2.3
     });
+    const [pregnant] = useState(false);
+    const [breastFeeding] = useState(false);
+
 
     return (
         <div className="bmi-container">
@@ -27,15 +27,12 @@ function BMIPage() {
                 bmiData={bmiData}
                 setBmiData={setBmiData} />
 
-               <ActivityLevelSelector
-                activityLevel={activityLevel}
-                setActivityLevel={setActivityLevel}
-            />
-
 
             <DailyRecommendations
                 calories={bmiData.calories}
-                water={bmiData.water} />
+                water={bmiData.water}
+                pregnant={true}
+                breastFeeding={false} />
 
         </div>
     );

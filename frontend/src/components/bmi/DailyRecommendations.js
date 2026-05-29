@@ -7,7 +7,7 @@ import {
 import './dailyRecommendations.css';
 import healthTip from '../../img/health_tip.png';
 
-function DailyRecommendations({ calories, water }) {
+function DailyRecommendations({ calories, water, pregnant, breastFeeding }) {
 
     return (
 
@@ -107,6 +107,12 @@ function DailyRecommendations({ calories, water }) {
 
             </div>
 
+            {(pregnant || breastFeeding) && (
+                <div className="medical-warning">
+                    Warning: If you are pregnant or breastfeeding, please consult your doctor before following these calorie and water recommendations.
+                </div>
+            )}
+
             {/* HEALTH TIP */}
             <div className="health-tip">
 
@@ -136,7 +142,7 @@ function DailyRecommendations({ calories, water }) {
             </div>
 
             <p className="note-text">
-           Note: Calorie and water recommendations are estimates and should not replace professional medical advice; if pregnant or breastfeeding, consult your doctor before following these recommendations.
+                Note: Calorie and water recommendations are estimates and should not replace professional medical advice;
             </p>
 
         </div>

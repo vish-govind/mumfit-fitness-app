@@ -11,6 +11,17 @@ const api = axios.create({
     baseURL
 });
 
+function getHealthUrl() {
+    return getServiceUrl(
+        8083,
+        process.env.REACT_APP_HEALTH_API_URL
+    );
+}
+
+const healthApi = axios.create({
+    baseURL: getHealthUrl()
+});
+
 api.interceptors.request.use((config) => {
     const token = localStorage.getItem('authToken');
 
@@ -56,6 +67,27 @@ export const updateProfile = async (profileData) => {
         return response.data;
     } catch (error) {
         console.error('Error updating profile:', error);
+        throw error;
+    }
+};
+
+export const getHealthRecommendations = async (healthData) => {
+    try {
+
+        const response = await healthApi.post(
+            '/api/health/recommendations',
+            healthData
+        );
+
+        return response.data;
+
+    } catch (error) {
+
+        console.error(
+            'Error fetching health recommendations:',
+            error
+        );
+
         throw error;
     }
 };

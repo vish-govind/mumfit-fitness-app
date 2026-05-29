@@ -270,6 +270,14 @@
   white-space: nowrap;
 }
 
+.field-error {
+  color: #e0210c;
+  font-size: 12px;
+  margin-top: 6px;
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+
 /* MOBILE VIEW */
 
 @media screen and (max-width: 768px) {
@@ -365,7 +373,7 @@
     width: 100%;
     max-width: 100%;
 
-    padding: 18px 12px;
+    padding: 12px 8px;
 
     border-radius: 18px;
 
@@ -394,8 +402,9 @@
   .bmi-center-text {
     position: absolute;
 
-    top: 63%;
-    left: 47%;
+    top: 58%;
+    left: 56%;
+
 
     transform: translate(-50%, -50%);
 
