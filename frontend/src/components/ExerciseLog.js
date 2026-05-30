@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import moment from 'moment';
+import PropTypes from 'prop-types';
 import { Button, Modal } from 'react-bootstrap';
 import {
   Activity,
@@ -19,6 +20,8 @@ import {
   X,
 } from 'lucide-react';
 import { getServiceUrl } from '../utils/getServiceUrl';
+import { getStatisticsDayActivities, getStatisticsWeekSummary } from '../api';
+import { getIntensityClass } from '../constants/exerciseIntensity';
 import './ExerciseLog.css';
 
 const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -64,14 +67,6 @@ const derivePill = (exercise) => {
   return null;
 };
 
-const intensityFor = (minutes) => {
-  if (minutes <= 0) return 'intensity-0';
-  if (minutes <= 15) return 'intensity-1';
-  if (minutes <= 30) return 'intensity-2';
-  if (minutes <= 45) return 'intensity-3';
-  return 'intensity-4';
-};
-
 const groupExercisesByDay = (exercises) =>
   exercises.reduce((map, exercise) => {
     if (!exercise.date) return map;
@@ -97,11 +92,182 @@ const buildMonthCells = (monthOffset) => {
   return [...leadingBlanks, ...dates];
 };
 
+const renderSelectedDayDetail = ({
+  selectedDate,
+  selectedLabel,
+  selectedExercises,
+  selectedTotalMinutes,
+  selectedDayLoading,
+  editingId,
+  editDescription,
+  editDuration,
+  isSavingEdit,
+  expandedNotes,
+  toggleNote,
+  saveEdit,
+  cancelEdit,
+  startEdit,
+  setEditDescription,
+  setEditDuration,
+  requestDelete,
+}) => {
+  if (!selectedDate) {
+    return <p className="exercise-log__hint">Tap a day to view your activities</p>;
+  }
+
+  if (selectedDayLoading) {
+    return (
+      <div className="exercise-log__day-detail">
+        <p className="exercise-log__day-label">{selectedLabel}</p>
+        <div className="exercise-log__rest-day">
+          <p>Loading activities…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (selectedExercises.length === 0) {
+    return (
+      <div className="exercise-log__day-detail">
+        <p className="exercise-log__day-label">{selectedLabel}</p>
+        <div className="exercise-log__rest-day">
+          <p>No activities logged for this day.</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="exercise-log__day-detail">
+      <p className="exercise-log__day-label">
+        {selectedLabel}
+        <span className="exercise-log__day-total">{' '}– {selectedTotalMinutes} min total</span>
+      </p>
+
+      <ul className="exercise-log__items">
+        {selectedExercises.map((exercise) => {
+          const activityType = exercise.activityType || exercise.exerciseType;
+          const Icon = getActivityIcon(activityType);
+          const isEditing = editingId === exercise._id || editingId === exercise.id;
+          const pill = derivePill(exercise);
+          const noteText = exercise.notes || exercise.description || '';
+          const hasNote = Boolean(noteText?.trim());
+          const noteKey = exercise._id || exercise.id;
+          const isNoteOpen = expandedNotes.has(noteKey);
+          const activityLabel = getActivityLabel(activityType);
+
+          return (
+            <li key={noteKey || `${activityLabel}-${exercise.duration}`} className="exercise-item">
+              <div className="exercise-item__row">
+                <span className="exercise-item__icon" aria-hidden="true">
+                  <Icon size={20} strokeWidth={1.8} />
+                </span>
+
+                <div className="exercise-item__body">
+                  <p className="exercise-item__title">{activityLabel}</p>
+                  {isEditing ? (
+                    <input
+                      type="text"
+                      className="exercise-item__edit-input exercise-item__edit-input--note"
+                      value={editDescription}
+                      onChange={(event) => setEditDescription(event.target.value)}
+                      placeholder="Add a note…"
+                      aria-label="Edit description"
+                    />
+                  ) : (
+                    pill && <span className="exercise-item__pill">{pill}</span>
+                  )}
+                </div>
+
+                {isEditing ? (
+                  <div className="exercise-item__duration-edit">
+                    <input
+                      type="number"
+                      min="1"
+                      className="exercise-item__edit-input exercise-item__edit-input--duration"
+                      value={editDuration}
+                      onChange={(event) => setEditDuration(event.target.value)}
+                      aria-label="Edit duration"
+                    />
+                    <span className="exercise-item__duration-unit">min</span>
+                  </div>
+                ) : (
+                  <p className="exercise-item__duration">{exercise.duration} min</p>
+                )}
+
+                <div className="exercise-item__actions">
+                  {isEditing ? (
+                    <>
+                      <button
+                        type="button"
+                        className="exercise-item__action exercise-item__action--save"
+                        onClick={() => saveEdit({ ...exercise, _id: noteKey, exerciseType: activityType, description: noteText })}
+                        disabled={isSavingEdit}
+                        aria-label="Save changes"
+                      >
+                        <Check size={16} strokeWidth={2.2} />
+                      </button>
+                      <button
+                        type="button"
+                        className="exercise-item__action"
+                        onClick={cancelEdit}
+                        disabled={isSavingEdit}
+                        aria-label="Cancel edit"
+                      >
+                        <X size={16} strokeWidth={2.2} />
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      {hasNote && (
+                        <button
+                          type="button"
+                          className={`exercise-item__action${isNoteOpen ? ' exercise-item__action--active' : ''}`}
+                          onClick={() => toggleNote(noteKey)}
+                          aria-expanded={isNoteOpen}
+                          aria-label={`${isNoteOpen ? 'Hide' : 'Show'} note for ${activityLabel}`}
+                        >
+                          <StickyNote size={16} strokeWidth={2} />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="exercise-item__action"
+                        onClick={() => startEdit({ ...exercise, _id: noteKey, exerciseType: activityType, description: noteText })}
+                        aria-label={`Edit ${activityLabel}`}
+                      >
+                        <Pencil size={16} strokeWidth={2} />
+                      </button>
+                      <button
+                        type="button"
+                        className="exercise-item__action exercise-item__action--danger"
+                        onClick={() => requestDelete({ ...exercise, _id: noteKey, exerciseType: activityType, description: noteText })}
+                        aria-label={`Delete ${activityLabel}`}
+                      >
+                        <Trash2 size={16} strokeWidth={2} />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {hasNote && isNoteOpen && !isEditing && (
+                <p className="exercise-item__note">{noteText}</p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+};
+
 const ExerciseLog = ({ exercises = [], currentUser, onChanged }) => {
   const [view, setView] = useState('week');
   const [weekOffset, setWeekOffset] = useState(0);
   const [monthOffset, setMonthOffset] = useState(0);
   const [selectedDate, setSelectedDate] = useState(null);
+  const [weekSummary, setWeekSummary] = useState([]);
 
   const [pendingDelete, setPendingDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -113,6 +279,8 @@ const ExerciseLog = ({ exercises = [], currentUser, onChanged }) => {
   const [isSavingEdit, setIsSavingEdit] = useState(false);
 
   const [expandedNotes, setExpandedNotes] = useState(() => new Set());
+  const [selectedDayActivities, setSelectedDayActivities] = useState([]);
+  const [selectedDayLoading, setSelectedDayLoading] = useState(false);
 
   const toggleNote = (exerciseId) => {
     setExpandedNotes((prev) => {
@@ -136,18 +304,31 @@ const ExerciseLog = ({ exercises = [], currentUser, onChanged }) => {
   const headerStats = useMemo(() => {
     let totalMinutes = 0;
     let activeDays = 0;
-    visibleDates.forEach((date) => {
-      const key = date.format('YYYY-MM-DD');
-      const items = groups[key] || [];
-      const dayMinutes = items.reduce(
-        (sum, item) => sum + (Number(item.duration) || 0),
-        0,
-      );
-      if (items.length > 0) activeDays += 1;
-      totalMinutes += dayMinutes;
-    });
+    
+    // Use week summary when in week view AND data is available
+    if (view === 'week' && Array.isArray(weekSummary) && weekSummary.length > 0) {
+      weekSummary.forEach((daySummary) => {
+        if (daySummary.totalMinutes > 0) {
+          activeDays += 1;
+        }
+        totalMinutes += daySummary.totalMinutes;
+      });
+    } else {
+      // Fall back to local exercises for month view or when week summary not ready
+      visibleDates.forEach((date) => {
+        const key = date.format('YYYY-MM-DD');
+        const items = groups[key] || [];
+        const dayMinutes = items.reduce(
+          (sum, item) => sum + (Number(item.duration) || 0),
+          0,
+        );
+        if (items.length > 0) activeDays += 1;
+        totalMinutes += dayMinutes;
+      });
+    }
+    
     return { totalMinutes, activeDays };
-  }, [visibleDates, groups]);
+  }, [view, weekSummary, visibleDates, groups]);
 
   const rangeLabel = useMemo(() => {
     if (view === 'week') {
@@ -182,11 +363,52 @@ const ExerciseLog = ({ exercises = [], currentUser, onChanged }) => {
     const key = date.format('YYYY-MM-DD');
     if (selectedDate === key) {
       setSelectedDate(null);
+      setSelectedDayActivities([]);
     } else {
       setSelectedDate(key);
       setEditingId(null);
+      setSelectedDayActivities([]);
     }
   };
+
+  useEffect(() => {
+    const loadSelectedDayActivities = async () => {
+      if (!selectedDate) {
+        setSelectedDayActivities([]);
+        return;
+      }
+
+      setSelectedDayLoading(true);
+      try {
+        const response = await getStatisticsDayActivities(selectedDate);
+        const activities = Array.isArray(response?.activities) ? response.activities : [];
+        setSelectedDayActivities(activities);
+      } catch (error) {
+        console.error('Failed to load day activities', error);
+        setSelectedDayActivities([]);
+      } finally {
+        setSelectedDayLoading(false);
+      }
+    };
+
+    loadSelectedDayActivities();
+  }, [selectedDate, onChanged]);
+
+  useEffect(() => {
+    const loadWeekSummary = async () => {
+      try {
+        const weekStart = moment().startOf('isoWeek').add(weekOffset, 'weeks').format('YYYY-MM-DD');
+        const response = await getStatisticsWeekSummary(weekStart);
+        const summary = Array.isArray(response?.summary) ? response.summary : [];
+        setWeekSummary(summary);
+      } catch (error) {
+        console.error('Failed to load week summary', error);
+        setWeekSummary([]);
+      }
+    };
+
+    loadWeekSummary();
+  }, [weekOffset]);
 
   const startEdit = (exercise) => {
     setEditingId(exercise._id);
@@ -200,7 +422,7 @@ const ExerciseLog = ({ exercises = [], currentUser, onChanged }) => {
   };
 
   const saveEdit = async (exercise) => {
-    const parsedDuration = parseInt(editDuration, 10);
+    const parsedDuration = Number.parseInt(editDuration, 10);
     if (!Number.isFinite(parsedDuration) || parsedDuration <= 0) {
       setErrorMessage('Duration must be a positive whole number.');
       return;
@@ -258,7 +480,7 @@ const ExerciseLog = ({ exercises = [], currentUser, onChanged }) => {
     }
   };
 
-  const selectedExercises = selectedDate ? groups[selectedDate] || [] : [];
+  const selectedExercises = selectedDate ? selectedDayActivities : [];
   const selectedTotalMinutes = selectedExercises.reduce(
     (sum, item) => sum + (Number(item.duration) || 0),
     0,
@@ -276,17 +498,29 @@ const ExerciseLog = ({ exercises = [], currentUser, onChanged }) => {
       return <div key={`empty-${index}`} className="day-cell empty" aria-hidden="true" />;
     }
     const key = date.format('YYYY-MM-DD');
-    const items = groups[key] || [];
-    const minutes = items.reduce(
-      (sum, item) => sum + (Number(item.duration) || 0),
-      0,
-    );
+    
+    // Use week summary data when in week view AND data is available, otherwise fall back to local exercises
+    let activityCount = 0;
+    let minutes = 0;
+    if (view === 'week' && Array.isArray(weekSummary) && weekSummary.length > 0) {
+      const daySummary = weekSummary.find((d) => d.date === key);
+      activityCount = daySummary ? Number(daySummary.activityCount) || 0 : 0;
+      minutes = daySummary ? daySummary.totalMinutes : 0;
+    } else {
+      const items = groups[key] || [];
+      activityCount = items.length;
+      minutes = items.reduce(
+        (sum, item) => sum + (Number(item.duration) || 0),
+        0,
+      );
+    }
+    
     const isSelected = selectedDate === key;
     const isToday = date.isSame(moment(), 'day');
     const classes = [
       'day-cell',
       view === 'week' ? 'week-cell' : 'month-cell',
-      intensityFor(minutes),
+      getIntensityClass(activityCount),
       isSelected ? 'selected' : '',
       isToday ? 'today' : '',
     ]
@@ -300,7 +534,7 @@ const ExerciseLog = ({ exercises = [], currentUser, onChanged }) => {
         className={classes}
         onClick={() => handleSelectDate(date)}
         aria-pressed={isSelected}
-        aria-label={`${date.format('dddd D MMMM')}, ${minutes} minutes logged`}
+        aria-label={`${date.format('dddd D MMMM')}, ${activityCount} activities and ${minutes} minutes logged`}
       >
         <span className="day-number">{date.date()}</span>
         {minutes > 0 && view === 'week' && (
@@ -311,6 +545,26 @@ const ExerciseLog = ({ exercises = [], currentUser, onChanged }) => {
   };
 
   const gridCells = view === 'week' ? buildWeekDays(weekOffset) : buildMonthCells(monthOffset);
+
+  const dayDetail = renderSelectedDayDetail({
+    selectedDate,
+    selectedLabel,
+    selectedExercises,
+    selectedTotalMinutes,
+    selectedDayLoading,
+    editingId,
+    editDescription,
+    editDuration,
+    isSavingEdit,
+    expandedNotes,
+    toggleNote,
+    saveEdit,
+    cancelEdit,
+    startEdit,
+    setEditDescription,
+    setEditDuration,
+    requestDelete,
+  });
 
   return (
     <section className="exercise-log" aria-labelledby="exercise-log-title">
@@ -401,143 +655,12 @@ const ExerciseLog = ({ exercises = [], currentUser, onChanged }) => {
           <span className="exercise-log__legend-label">More</span>
         </div>
 
-        {selectedDate ? (
-          <div className="exercise-log__day-detail">
-            <p className="exercise-log__day-label">
-              {selectedLabel}
-              {selectedExercises.length > 0 && (
-                <span className="exercise-log__day-total">
-                  {' '}– {selectedTotalMinutes} min total
-                </span>
-              )}
-            </p>
+        {dayDetail}
 
-            {selectedExercises.length === 0 ? (
-              <div className="exercise-log__rest-day">
-                <p>Rest day &mdash; and that&rsquo;s okay!</p>
-              </div>
-            ) : (
-              <ul className="exercise-log__items">
-                {selectedExercises.map((exercise) => {
-                  const Icon = getActivityIcon(exercise.exerciseType);
-                  const isEditing = editingId === exercise._id;
-                  const pill = derivePill(exercise);
-                  const hasNote = Boolean(exercise.description && exercise.description.trim());
-                  const isNoteOpen = expandedNotes.has(exercise._id);
-                  const activityLabel = getActivityLabel(exercise.exerciseType);
-
-                  return (
-                    <li key={exercise._id} className="exercise-item">
-                      <div className="exercise-item__row">
-                        <span className="exercise-item__icon" aria-hidden="true">
-                          <Icon size={20} strokeWidth={1.8} />
-                        </span>
-
-                        <div className="exercise-item__body">
-                          <p className="exercise-item__title">{activityLabel}</p>
-                          {isEditing ? (
-                            <input
-                              type="text"
-                              className="exercise-item__edit-input exercise-item__edit-input--note"
-                              value={editDescription}
-                              onChange={(event) => setEditDescription(event.target.value)}
-                              placeholder="Add a note…"
-                              aria-label="Edit description"
-                            />
-                          ) : (
-                            pill && <span className="exercise-item__pill">{pill}</span>
-                          )}
-                        </div>
-
-                        {isEditing ? (
-                          <div className="exercise-item__duration-edit">
-                            <input
-                              type="number"
-                              min="1"
-                              className="exercise-item__edit-input exercise-item__edit-input--duration"
-                              value={editDuration}
-                              onChange={(event) => setEditDuration(event.target.value)}
-                              aria-label="Edit duration"
-                            />
-                            <span className="exercise-item__duration-unit">min</span>
-                          </div>
-                        ) : (
-                          <p className="exercise-item__duration">{exercise.duration} min</p>
-                        )}
-
-                        <div className="exercise-item__actions">
-                          {isEditing ? (
-                            <>
-                              <button
-                                type="button"
-                                className="exercise-item__action exercise-item__action--save"
-                                onClick={() => saveEdit(exercise)}
-                                disabled={isSavingEdit}
-                                aria-label="Save changes"
-                              >
-                                <Check size={16} strokeWidth={2.2} />
-                              </button>
-                              <button
-                                type="button"
-                                className="exercise-item__action"
-                                onClick={cancelEdit}
-                                disabled={isSavingEdit}
-                                aria-label="Cancel edit"
-                              >
-                                <X size={16} strokeWidth={2.2} />
-                              </button>
-                            </>
-                          ) : (
-                            <>
-                              {hasNote && (
-                                <button
-                                  type="button"
-                                  className={`exercise-item__action${isNoteOpen ? ' exercise-item__action--active' : ''}`}
-                                  onClick={() => toggleNote(exercise._id)}
-                                  aria-expanded={isNoteOpen}
-                                  aria-label={`${isNoteOpen ? 'Hide' : 'Show'} note for ${activityLabel}`}
-                                >
-                                  <StickyNote size={16} strokeWidth={2} />
-                                </button>
-                              )}
-                              <button
-                                type="button"
-                                className="exercise-item__action"
-                                onClick={() => startEdit(exercise)}
-                                aria-label={`Edit ${activityLabel}`}
-                              >
-                                <Pencil size={16} strokeWidth={2} />
-                              </button>
-                              <button
-                                type="button"
-                                className="exercise-item__action exercise-item__action--danger"
-                                onClick={() => requestDelete(exercise)}
-                                aria-label={`Delete ${activityLabel}`}
-                              >
-                                <Trash2 size={16} strokeWidth={2} />
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      </div>
-
-                      {hasNote && isNoteOpen && !isEditing && (
-                        <p className="exercise-item__note">{exercise.description}</p>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-
-            {errorMessage && (
-              <p className="exercise-log__error" role="alert">
-                {errorMessage}
-              </p>
-            )}
-          </div>
-        ) : (
-          <p className="exercise-log__hint">Tap a day to view your activities</p>
+        {errorMessage && (
+          <p className="exercise-log__error" role="alert">
+            {errorMessage}
+          </p>
         )}
       </div>
 
@@ -592,8 +715,13 @@ const ExerciseLog = ({ exercises = [], currentUser, onChanged }) => {
 };
 
 export default ExerciseLog;
+ExerciseLog.propTypes = {
+  exercises: PropTypes.array,
+  currentUser: PropTypes.string,
+  onChanged: PropTypes.func,
+};
+
 export {
-  intensityFor,
   groupExercisesByDay,
   buildWeekDays,
   buildMonthCells,

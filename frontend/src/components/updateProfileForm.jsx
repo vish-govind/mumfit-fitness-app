@@ -24,14 +24,21 @@ const UpdateProfileForm = ({ currentUser }) => {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const data = await getProfile(currentUser);
-        setFormData(data);
-        if (data.email) {
-          setEmailValid(validateEmailFormat(data.email));
+        const data = await getProfile();
+        const next = {
+          firstName: data.firstName || '',
+          lastName: data.lastName || '',
+          email: data.email || '',
+          bio: data.bio || '',
+        };
+
+        setFormData(next);
+        if (next.email) {
+          setEmailValid(validateEmailFormat(next.email));
         }
       } catch (fetchError) {
         console.error('Failed to fetch profile:', fetchError);
-        setError('Unable to load profile right now. Please try again.');
+        setError('Unable to load profile details. Please try again.');
       }
     };
 
@@ -40,7 +47,7 @@ const UpdateProfileForm = ({ currentUser }) => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setFormData({ ...formData, [name]: value });
 
     if (name === 'email') {
       setError('');
@@ -69,7 +76,13 @@ const UpdateProfileForm = ({ currentUser }) => {
 
     if (isEmailValid) {
       try {
-        await updateProfile({ ...formData, email: normalizedEmail }, currentUser);
+        const saved = await updateProfile({ ...formData, email: normalizedEmail });
+        setFormData({
+          firstName: saved.firstName || '',
+          lastName: saved.lastName || '',
+          email: saved.email || '',
+          bio: saved.bio || '',
+        });
         setEmailError('');
         setError('');
         setSuccessMessage('Profile saved successfully!');

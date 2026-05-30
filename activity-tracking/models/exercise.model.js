@@ -3,6 +3,7 @@ const { Schema } = mongoose;
 
 const exerciseSchema = new Schema(
   {
+    authUserId: { type: String, required: false, index: true },
     username: { type: String, required: true },
     exerciseType: {
       type: String,
@@ -27,7 +28,7 @@ const exerciseSchema = new Schema(
     mood: {
       type: String,
       required: false,
-      enum: ['energized', 'good', 'tired', 'pushing']
+      enum: ['energized', 'good', 'tired', 'tired_but_did_it', 'pushing', 'pushing_through']
     },
     withBaby: {
       type: Boolean,

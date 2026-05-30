@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PropTypes from 'prop-types';
 import { Form } from 'react-bootstrap';
 import { trackExercise } from '../api';
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -40,7 +41,7 @@ const TrackExercise = ({ currentUser }) => {
     setError('');
 
     const dataToSubmit = {
-      username: currentUser,
+      // username is derived server-side from authenticated context
       exerciseType: state.exerciseType,
       duration: state.duration,
       withBaby: state.withBaby,
@@ -107,9 +108,9 @@ const TrackExercise = ({ currentUser }) => {
         />
       </Form>
       {message && (
-        <p role="status" className="track-exercise__success">
+        <output className="track-exercise__success">
           {message}
-        </p>
+        </output>
       )}
       {error && (
         <p role="alert" className="track-exercise__error">
@@ -118,6 +119,14 @@ const TrackExercise = ({ currentUser }) => {
       )}
     </div>
   );
+};
+
+TrackExercise.propTypes = {
+  currentUser: PropTypes.string,
+};
+
+TrackExercise.defaultProps = {
+  currentUser: '',
 };
 
 export default TrackExercise;

@@ -1,72 +1,11 @@
 const express = require('express');
 const router = express.Router();
-const User = require('../models/user.model');
 const authMiddleware = require('../middleware/authMiddleware');
+const userProfileService = require('../services/userProfileService');
 const profileValidationService = require('../services/profileValidationService');
 const { sendError, asyncHandler } = require('../utils/errorHandler');
 
 router.use(authMiddleware);
-
-/**
- * Builds the default profile document for a newly authenticated user.
- *
- * @param {import('express').Request} req - Express request object.
- * @returns {Record<string, unknown>} Default profile values.
- */
-function buildDefaultProfileData(req) {
-  return {
-    authUserId: req.user.userId,
-    username: req.user.username || req.user.userId,
-    firstName: '',
-    lastName: '',
-    email: '',
-    bio: '',
-    age: null,
-    height: null,
-    weight: null,
-  };
-}
-
-/**
- * Finds an existing profile for the authenticated user without creating a new one.
- *
- * @param {import('express').Request} req - Express request object.
- * @returns {Promise<import('mongoose').HydratedDocument | null>} Matching user profile or null.
- */
-async function findExistingProfileForAuthenticatedUser(req) {
-  let user = await User.findOne({ authUserId: req.user.userId });
-
-  if (!user && req.user.username) {
-    user = await User.findOne({ username: req.user.username });
-  }
-
-  return user;
-}
-
-/**
- * Finds or creates the profile for the authenticated user.
- *
- * @param {import('express').Request} req - Express request object.
- * @returns {Promise<import('mongoose').HydratedDocument>} Matching or newly created user profile.
- */
-async function findProfileForAuthenticatedUser(req) {
-  let user = await findExistingProfileForAuthenticatedUser(req);
-
-  if (!user) {
-    user = await User.create(buildDefaultProfileData(req));
-    return user;
-  }
-
-  if (!user.authUserId) {
-    user.authUserId = req.user.userId;
-    if (!user.username && req.user.username) {
-      user.username = req.user.username;
-    }
-    await user.save();
-  }
-
-  return user;
-}
 
 /**
  * Returns the current authenticated user's profile.
@@ -76,8 +15,11 @@ async function findProfileForAuthenticatedUser(req) {
  * @returns {Promise<void>}
  */
 async function getCurrentProfile(req, res) {
-  const user = await findProfileForAuthenticatedUser(req);
-  res.json(user);
+  const profile = await userProfileService.getProfile({
+    userId: req.user.userId,
+    username: req.user.username,
+  });
+  res.json(profile);
 }
 
 /**
@@ -88,37 +30,40 @@ async function getCurrentProfile(req, res) {
  * @returns {Promise<void>}
  */
 async function updateCurrentProfile(req, res) {
-  const existingProfile = await findProfileForAuthenticatedUser(req);
-  const normalizedPayload = profileValidationService.normalizeProfilePayload(req.body);
-  const mergedProfile = { ...existingProfile.toObject(), ...normalizedPayload };
-  const validationError = profileValidationService.validateProfilePayload(mergedProfile);
-
-  if (validationError) {
-    return res.status(400).json(validationError);
-  }
-
   try {
-    Object.assign(existingProfile, normalizedPayload);
-    const persistedProfile = await existingProfile.save();
-
-    return res.json(persistedProfile);
-  } catch (error) {
-    console.error('Profile save error:', {
-      code: error?.code,
-      name: error?.name,
-      message: error?.message,
-      errors: error?.errors,
+    const existingProfile = await userProfileService.getProfile({
+      userId: req.user.userId,
+      username: req.user.username,
+    });
+    const normalizedPayload = profileValidationService.normalizeProfilePayload(req.body);
+    const validationError = profileValidationService.validateProfilePayload({
+      ...existingProfile,
+      ...normalizedPayload,
     });
 
+    if (validationError) {
+      return res.status(400).json(validationError);
+    }
+
+    const updatedProfile = await userProfileService.updateProfile(
+      {
+        userId: req.user.userId,
+        username: req.user.username,
+      },
+      req.body,
+    );
+
+    return res.json(updatedProfile);
+  } catch (error) {
     if (error?.code === 11000) {
       return sendError(res, 'A profile with this username or account already exists.', 409);
     }
 
-    if (error?.name === 'ValidationError') {
-      return sendError(res, error.message, 400);
+    if (error?.field) {
+      return res.status(error.status || 400).json({ field: error.field, message: error.message });
     }
 
-    throw error;
+    return sendError(res, error.message, error.status || 500);
   }
 }
 
@@ -130,11 +75,7 @@ async function updateCurrentProfile(req, res) {
  * @returns {Promise<void>}
  */
 async function getLegacyProfile(req, res) {
-  const user = await User.findById(req.params.userId);
-  if (!user) {
-    return sendError(res, 'User not found', 404);
-  }
-  res.json(user);
+  return getCurrentProfile(req, res);
 }
 
 /**
@@ -145,19 +86,12 @@ async function getLegacyProfile(req, res) {
  * @returns {Promise<void>}
  */
 async function updateLegacyProfile(req, res) {
-  const updatedUser = await User.findByIdAndUpdate(
-    req.params.userId,
-    req.body,
-    { new: true }
-  );
-  if (!updatedUser) {
-    return sendError(res, 'User not found', 404);
-  }
-  res.json(updatedUser);
+  return updateCurrentProfile(req, res);
 }
 
 router.get('/', asyncHandler(getCurrentProfile));
 router.post('/', asyncHandler(updateCurrentProfile));
+router.put('/update', asyncHandler(updateCurrentProfile));
 router.get('/:userId', asyncHandler(getLegacyProfile));
 router.post('/:userId', asyncHandler(updateLegacyProfile));
 

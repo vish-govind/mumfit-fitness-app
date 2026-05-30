@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
+import { updateProfile } from '../api';
 import './PersonalStats.css';
 
 const FireIcon = ({ isInactive }) => (
@@ -29,9 +30,9 @@ const CloseIcon = () => (
 );
 
 const STAT_RANGES = {
-  age: { min: 16, max: 120, step: 1, message: 'Enter an age between 16 and 120 years.' },
-  weight: { min: 20, max: 300, step: 0.1, message: 'Enter a weight between 20 and 300 kg.' },
-  height: { min: 50, max: 250, step: 0.1, message: 'Enter a height between 50 and 250 cm.' },
+  age: { min: 1, max: 120, step: 1, message: 'Enter an age between 1 and 120 years.' },
+  weight: { min: 1, max: 500, step: 0.1, message: 'Enter a weight between 1 and 500 kg.' },
+  height: { min: 30, max: 300, step: 0.1, message: 'Enter a height between 30 and 300 cm.' },
 };
 
 const normalizeStatNumber = (value) => {
@@ -39,7 +40,7 @@ const normalizeStatNumber = (value) => {
   return Number.isFinite(parsed) ? parsed : null;
 };
 
-const PersonalStats = ({ age, weight, height, streak, onEditStat }) => {
+const PersonalStats = ({ age, weight, height, streak, bestStreak, onEditStat }) => {
   const [editingStat, setEditingStat] = useState(null);
   const [editValue, setEditValue] = useState('');
   const [validationError, setValidationError] = useState('');
@@ -75,7 +76,7 @@ const PersonalStats = ({ age, weight, height, streak, onEditStat }) => {
     return '';
   };
 
-  const handleSave = (key) => {
+  const handleSave = async (key) => {
     const error = validateStatValue(key, editValue);
     if (error) {
       setValidationError(error);
@@ -83,11 +84,20 @@ const PersonalStats = ({ age, weight, height, streak, onEditStat }) => {
     }
 
     const numericValue = normalizeStatNumber(editValue);
-    if (onEditStat) {
-      onEditStat(key, key === 'age' ? Math.round(numericValue) : numericValue);
+    
+    // Call backend API to persist the change
+    try {
+      await updateProfile({ [key]: numericValue });
+      if (onEditStat) {
+        onEditStat(key, key === 'age' ? Math.round(numericValue) : numericValue);
+      }
+      setValidationError('');
+      setEditingStat(null);
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.error(`Failed to save ${key}:`, err);
+      setValidationError('Failed to save. Please try again.');
     }
-    setValidationError('');
-    setEditingStat(null);
   };
 
   const handleCancel = () => {
@@ -162,7 +172,7 @@ const PersonalStats = ({ age, weight, height, streak, onEditStat }) => {
           {streakCount}
         </span>
         <span className="streak-tooltip">
-          {streakCount > 0 ? `${streakCount} Days Active!` : 'Start today to build your streak!'}
+          {streakCount > 0 ? `Best: ${Number(bestStreak) || streakCount} days` : 'Start today to build your streak!'}
         </span>
       </div>
     </div>
@@ -180,5 +190,6 @@ PersonalStats.propTypes = {
   weight: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   height: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   streak: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+  bestStreak: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   onEditStat: PropTypes.func,
 };

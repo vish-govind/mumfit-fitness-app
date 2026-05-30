@@ -100,6 +100,7 @@ connection.on('error', () => {
 const exercisesRouter = require('./routes/exercises');
 const usersRouter = require('./routes/users');
 const profileRouter = require('./routes/profile');
+const statisticsRouter = require('./routes/statistics');
 app.use('/exercises', exercisesRouter);
 app.use('/users', usersRouter);
 app.use('/profile', profileRouter);
@@ -107,6 +108,7 @@ const waterRouter = require('./routes/water');
 app.use('/water', waterRouter);
 const streakRouter = require('./routes/streak');
 app.use('/streak', streakRouter);
+app.use('/statistics', statisticsRouter);
 
 // Unified error handling middleware
 app.use(errorHandlerMiddleware);

@@ -125,9 +125,9 @@ describe('ProfileValidationService', () => {
   });
 
   describe.each([
-    ['validateAge', 'Age', 16, 120, 'Age must be between 16 and 120'],
-    ['validateHeight', 'Height', 50, 300, 'Height must be between 50 and 300 cm'],
-    ['validateWeight', 'Weight', 20, 500, 'Weight must be between 20 and 500 kg'],
+    ['validateAge', 'Age', 1, 120, 'Age must be between 1 and 120'],
+    ['validateHeight', 'Height', 30, 300, 'Height must be between 30 and 300 cm'],
+    ['validateWeight', 'Weight', 1, 500, 'Weight must be between 1 and 500 kg'],
   ])('%s()', (validatorName, label, min, max, rangeMessage) => {
     it('accepts a missing value for optional fields', () => {
       expect(profileValidationService[validatorName](undefined)).toBeNull();

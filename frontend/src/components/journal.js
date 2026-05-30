@@ -26,7 +26,8 @@ const Journal = ({ currentUser }) => {
 
     try {
       const baseUrl = getServiceUrl(5300, process.env.REACT_APP_API_URL);
-      const url = `${baseUrl}/exercises/weekly?username=${encodeURIComponent(effectiveUser)}&start=${moment(startDate).format('YYYY-MM-DD')}&end=${moment(endDate).format('YYYY-MM-DD')}`;
+      // Authenticated request: no username query param needed, token provides context
+      const url = `${baseUrl}/exercises/weekly?start=${moment(startDate).format('YYYY-MM-DD')}&end=${moment(endDate).format('YYYY-MM-DD')}`;
       const response = await axios.get(url);
 
       if (response.data.stats && Array.isArray(response.data.stats)) {

@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import UpdateProfileForm from './updateProfileForm';
 import PersonalStats from './PersonalStats';
 import ProfileHeader from './ProfileHeader';
@@ -7,8 +6,7 @@ import GenderSection from './GenderSelection';
 import WomensHealthSection from './WomensHealthSection';
 import ActivityLevelSelector from './ActivityLevelSelector';
 import PropTypes from 'prop-types';
-import { getServiceUrl } from '../utils/getServiceUrl';
-import { readStoredStats, persistStats } from '../utils/storageHelpers';
+import { getProfile } from '../api';
 
 const defaultStats = {
   age: null,
@@ -16,7 +14,7 @@ const defaultStats = {
   height: null,
   streak: 0,
   currentStreak: 0,
-  longestStreak: 0,
+  bestStreak: 0,
   gender: '',
   isPregnant: false,
   isBreastfeeding: false,
@@ -24,40 +22,28 @@ const defaultStats = {
 };
 
 const Profile = ({ currentUser }) => {
-  const [stats, setStats] = useState(() => {
-    return readStoredStats(currentUser, defaultStats);
-  });
+  const [stats, setStats] = useState(defaultStats);
 
   useEffect(() => {
-    const fetchStreak = async () => {
-      if (!currentUser) return;
-
+    const fetchProfile = async () => {
       try {
-        const baseUrl = getServiceUrl(5300, process.env.REACT_APP_API_URL);
-        const response = await axios.get(`${baseUrl}/streak?username=${encodeURIComponent(currentUser)}`);
-        if (response.data && typeof response.data.currentStreak === 'number') {
-          setStats((prev) => ({
-            ...prev,
-            currentStreak: Math.max(Number(prev.currentStreak) || 0, response.data.currentStreak),
-            longestStreak: Math.max(
-              Number(prev.longestStreak) || 0,
-              Number(response.data.longestStreak) || response.data.currentStreak,
-              Number(response.data.currentStreak) || 0,
-            ),
-            streak: Math.max(Number(prev.streak) || 0, response.data.currentStreak),
-          }));
-        }
-      } catch {
-        // Keep the stored value if the streak API is unavailable.
+        const profile = await getProfile();
+        setStats((prev) => ({
+          ...prev,
+          age: profile.age ?? null,
+          weight: profile.weight ?? null,
+          height: profile.height ?? null,
+          currentStreak: Number(profile.currentStreak) || 0,
+          bestStreak: Number(profile.bestStreak) || 0,
+          streak: Number(profile.currentStreak) || 0,
+        }));
+      } catch (error) {
+        console.error('Failed to load profile', error);
       }
     };
 
-    fetchStreak();
+    fetchProfile();
   }, [currentUser]);
-
-  useEffect(() => {
-    persistStats(currentUser, stats);
-  }, [stats, currentUser]);
 
   const handleEditStat = (key, value) => {
     setStats(prev => ({
@@ -76,6 +62,7 @@ const Profile = ({ currentUser }) => {
         weight={stats.weight}
         height={stats.height}
         streak={stats.currentStreak ?? stats.streak}
+        bestStreak={stats.bestStreak}
         onEditStat={handleEditStat}
       />
 
