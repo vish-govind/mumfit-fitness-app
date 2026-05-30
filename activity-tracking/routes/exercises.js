@@ -59,11 +59,36 @@ router.get('/', asyncHandler(async (req, res) => {
 
 // legacy endpoints preserved
 router.post('/add', asyncHandler(async (req, res) => {
-  const payload = req.body;
-  // Inject authenticated username into payload for legacy endpoint
-  payload.authUserId = req.user.userId;
-  payload.username = req.user.username;
-  const newExercise = new Exercise(payload);
+  // Extract only allowed fields from req.body
+  const {
+    exerciseType,
+    date,
+    duration,
+    sets,
+    reps,
+    calories,
+    sessionId,
+    description,
+    mood,
+    withBaby,
+  } = req.body;
+
+  // Build exercise object with only permitted fields
+  const newExercise = new Exercise({
+    exerciseType,
+    date,
+    duration,
+    sets,
+    reps,
+    calories,
+    sessionId,
+    description,
+    mood,
+    withBaby,
+    // Inject authenticated username and userId
+    authUserId: req.user.userId,
+    username: req.user.username,
+  });
   await newExercise.save();
   res.status(201).json({ message: 'Exercise added!', exercise: newExercise });
 }));

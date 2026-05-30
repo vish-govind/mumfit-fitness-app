@@ -110,7 +110,7 @@ function validateAndNormalizeExercisePayload(payload) {
   // Return normalized payload
   return {
     authUserId: authUserId ? String(authUserId).trim() : undefined,
-    username,
+    username: String(username).trim(),
     exerciseType,
     date,
     duration: durationNum,
