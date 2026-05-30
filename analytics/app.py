@@ -4,7 +4,7 @@ import os
 import re
 import time
 from datetime import datetime, timedelta, timezone
-from typing import Any
+from typing import Any, Optional, Union, List
 
 from bson import json_util
 from dotenv import load_dotenv
@@ -18,11 +18,14 @@ load_dotenv()
 FIELD_DURATION = "$duration"
 FIELD_EXERCISE_TYPE = "$exerciseType"
 STAGE_PROJECT = "$project"
+STAGE_GROUP = "$group"
+FIELD_ID = "$_id"
+FIELD_ID_EXERCISE_TYPE = "$_id.exerciseType"
 
 _SAFE_LOG_PATTERN = re.compile(r"[^\w.\-@]")
 
 
-def _safe_log_value(value: str | None, max_len: int = 64) -> str:
+def _safe_log_value(value: Optional[str], max_len: int = 64) -> str:
     """Sanitise a user-supplied value before including it in a log entry."""
     if value is None:
         return "<none>"
@@ -32,7 +35,7 @@ def _safe_log_value(value: str | None, max_len: int = 64) -> str:
 app = Flask(__name__)
 
 _cors_origins_env = os.getenv("CORS_ORIGINS", "")
-_cors_origins: list[str] | str = (
+_cors_origins: Union[List[str], str] = (
     _cors_origins_env.split(",") if _cors_origins_env else "*"
 )
 CORS(
@@ -104,23 +107,23 @@ def index():
 def stats():
     pipeline = [
         {
-            "$group": {
+            STAGE_GROUP: {
                 "_id": {"username": "$username", "exerciseType": FIELD_EXERCISE_TYPE},
                 "totalDuration": {"$sum": FIELD_DURATION},
             }
         },
         {
-            "$group": {
+            STAGE_GROUP: {
                 "_id": "$_id.username",
                 "exercises": {
                     "$push": {
-                        "exerciseType": "$_id.exerciseType",
+                        "exerciseType": FIELD_ID_EXERCISE_TYPE,
                         "totalDuration": "$totalDuration",
                     }
                 },
             }
         },
-        {STAGE_PROJECT: {"username": "$_id", "exercises": 1, "_id": 0}},
+        {STAGE_PROJECT: {"username": FIELD_ID, "exercises": 1, "_id": 0}},
     ]
 
     stats_data = list(db.exercises.aggregate(pipeline))
@@ -132,23 +135,23 @@ def user_stats(username):
     pipeline = [
         {"$match": {"username": username}},
         {
-            "$group": {
+            STAGE_GROUP: {
                 "_id": {"username": "$username", "exerciseType": FIELD_EXERCISE_TYPE},
                 "totalDuration": {"$sum": FIELD_DURATION},
             }
         },
         {
-            "$group": {
+            STAGE_GROUP: {
                 "_id": "$_id.username",
                 "exercises": {
                     "$push": {
-                        "exerciseType": "$_id.exerciseType",
+                        "exerciseType": FIELD_ID_EXERCISE_TYPE,
                         "totalDuration": "$totalDuration",
                     }
                 },
             }
         },
-        {STAGE_PROJECT: {"username": "$_id", "exercises": 1, "_id": 0}},
+        {STAGE_PROJECT: {"username": FIELD_ID, "exercises": 1, "_id": 0}},
     ]
 
     stats_data = list(db.exercises.aggregate(pipeline))
@@ -188,14 +191,14 @@ def weekly_user_stats():
             }
         },
         {
-            "$group": {
+            STAGE_GROUP: {
                 "_id": {"exerciseType": FIELD_EXERCISE_TYPE},
                 "totalDuration": {"$sum": FIELD_DURATION},
             }
         },
         {
             STAGE_PROJECT: {
-                "exerciseType": "$_id.exerciseType",
+                "exerciseType": FIELD_ID_EXERCISE_TYPE,
                 "totalDuration": 1,
                 "_id": 0,
             }

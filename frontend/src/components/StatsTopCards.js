@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import PropTypes from 'prop-types';
 import { Clock, Droplets, Flame, Minus, Plus, Snowflake } from 'lucide-react';
 import './StatsTopCards.css';
 
@@ -18,12 +19,20 @@ const readStoredWater = (username) => {
   return Math.min(WATER_MAX, Math.max(WATER_MIN, parsed));
 };
 
-const streakHelperText = (streak) =>
-  streak > 0
-    ? 'You are doing an incredible job, mama!'
-    : 'Log activity today to start your streak';
+const streakHelperText = (streak, longestStreak, freezeCount) => {
+  if (streak <= 0) {
+    return 'Log activity today to start your streak';
+  }
 
-const StatsTopCards = ({ currentUser, streak = 0, restDays = 0 }) => {
+  const bestStreak = Number(longestStreak) || streak;
+  let freezeText = '';
+  if (freezeCount > 0) {
+    freezeText = ` ${freezeCount} freeze${freezeCount === 1 ? '' : 's'} available`;
+  }
+  return `You are doing an incredible job, mama! Best streak: ${bestStreak} days.${freezeText}`;
+};
+
+const StatsTopCards = ({ currentUser, streak = 0, longestStreak = 0, restDays = 0, freezeCount = 0, onFreeze }) => {
   const [waterGlasses, setWaterGlasses] = useState(0);
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const tooltipRef = useRef(null);
@@ -63,8 +72,10 @@ const StatsTopCards = ({ currentUser, streak = 0, restDays = 0 }) => {
   };
 
   const streakCount = Number(streak) || 0;
+  const bestStreak = Math.max(Number(longestStreak) || 0, streakCount);
   const restDayCount = Number(restDays) || 0;
   const streakUnit = streakCount === 1 ? 'day' : 'days';
+  const freezeAvailable = Number(freezeCount) > 0;
 
   return (
     <section className="stats-top-cards" aria-label="Daily statistics overview">
@@ -87,7 +98,11 @@ const StatsTopCards = ({ currentUser, streak = 0, restDays = 0 }) => {
           </p>
 
           <p className="stats-top-card__helper stats-top-card__helper--streak">
-            {streakHelperText(streakCount)}
+            {streakHelperText(streakCount, bestStreak, freezeCount)}
+          </p>
+
+          <p className="stats-top-card__helper stats-top-card__helper--streak" aria-live="polite">
+            Best streak: {bestStreak} {bestStreak === 1 ? 'day' : 'days'}
           </p>
         </div>
 
@@ -98,9 +113,21 @@ const StatsTopCards = ({ currentUser, streak = 0, restDays = 0 }) => {
             aria-label="Streak info"
             aria-expanded={tooltipOpen}
             onClick={toggleTooltip}
+            disabled={!freezeAvailable}
+            title={freezeAvailable ? 'Use streak freeze' : 'No streak freezes available'}
           >
             <Snowflake size={20} strokeWidth={2} aria-hidden="true" />
           </button>
+          {freezeAvailable && typeof onFreeze === 'function' ? (
+            <button
+              type="button"
+              className="stats-top-card__freeze-action"
+              onClick={onFreeze}
+              aria-label="Freeze streak for today"
+            >
+              Freeze day
+            </button>
+          ) : null}
           <div
             className={`stats-top-card__tooltip${tooltipOpen ? ' stats-top-card__tooltip--open' : ''}`}
             role="tooltip"
@@ -169,6 +196,15 @@ const StatsTopCards = ({ currentUser, streak = 0, restDays = 0 }) => {
       </article>
     </section>
   );
+};
+
+StatsTopCards.propTypes = {
+  currentUser: PropTypes.string,
+  streak: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  longestStreak: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  restDays: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  freezeCount: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  onFreeze: PropTypes.func,
 };
 
 export default StatsTopCards;

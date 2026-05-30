@@ -20,8 +20,20 @@
   position: relative;
 }
 
+.stat-card-button {
+  appearance: none;
+  background: #fff;
+  border: 1px solid #F54996;
+  width: 100%;
+  text-align: center;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
 .stat-card-editable {
   transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+  cursor: pointer;
 }
 
 .stat-card-editable:hover {
@@ -61,6 +73,10 @@
   justify-content: center;
   cursor: pointer;
   transition: opacity 0.3s ease;
+}
+
+.stat-card-button .pencil-btn {
+  opacity: 1;
 }
 
 .pencil-btn:hover {
@@ -124,6 +140,14 @@
   cursor: pointer;
   border-bottom: 1px dashed #F54996;
   padding-bottom: 2px;
+}
+
+.stat-error-msg {
+  color: #d93025;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.35;
 }
 
 /* Streak Card Styling */

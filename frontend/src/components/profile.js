@@ -1,18 +1,50 @@
 import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import UpdateProfileForm from './updateProfileForm';
 import PersonalStats from './PersonalStats';
 import ProfileHeader from './ProfileHeader';
 import GenderSection from './GenderSelection';
 import WomensHealthSection from './WomensHealthSection';
 import ActivityLevelSelector from './ActivityLevelSelector';
+import PropTypes from 'prop-types';
+import { getServiceUrl } from '../utils/getServiceUrl';
 
 const getStorageKey = (username) => `stats_${username}`;
+
+const normalizeNumber = (value) => {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+};
+
+const readStoredStats = (username) => {
+  const saved = localStorage.getItem(getStorageKey(username));
+  if (!saved) {
+    return { ...defaultStats };
+  }
+
+  try {
+    const parsed = JSON.parse(saved);
+    const currentStreak = normalizeNumber(parsed.currentStreak ?? parsed.streak) ?? 0;
+    const longestStreak = normalizeNumber(parsed.longestStreak ?? parsed.currentStreak ?? parsed.streak) ?? 0;
+    return {
+      ...defaultStats,
+      ...parsed,
+      currentStreak,
+      longestStreak,
+      streak: normalizeNumber(parsed.streak ?? currentStreak) ?? currentStreak,
+    };
+  } catch {
+    return { ...defaultStats };
+  }
+};
 
 const defaultStats = {
   age: null,
   weight: null,
   height: null,
   streak: 0,
+  currentStreak: 0,
+  longestStreak: 0,
   gender: '',
   isPregnant: false,
   isBreastfeeding: false,
@@ -21,9 +53,35 @@ const defaultStats = {
 
 const Profile = ({ currentUser }) => {
   const [stats, setStats] = useState(() => {
-    const saved = localStorage.getItem(getStorageKey(currentUser));
-    return saved ? JSON.parse(saved) : defaultStats;
+    return readStoredStats(currentUser);
   });
+
+  useEffect(() => {
+    const fetchStreak = async () => {
+      if (!currentUser) return;
+
+      try {
+        const baseUrl = getServiceUrl(5300, process.env.REACT_APP_API_URL);
+        const response = await axios.get(`${baseUrl}/streak?username=${encodeURIComponent(currentUser)}`);
+        if (response.data && typeof response.data.currentStreak === 'number') {
+          setStats((prev) => ({
+            ...prev,
+            currentStreak: Math.max(Number(prev.currentStreak) || 0, response.data.currentStreak),
+            longestStreak: Math.max(
+              Number(prev.longestStreak) || 0,
+              Number(response.data.longestStreak) || response.data.currentStreak,
+              Number(response.data.currentStreak) || 0,
+            ),
+            streak: Math.max(Number(prev.streak) || 0, response.data.currentStreak),
+          }));
+        }
+      } catch {
+        // Keep the stored value if the streak API is unavailable.
+      }
+    };
+
+    fetchStreak();
+  }, [currentUser]);
 
   useEffect(() => {
     localStorage.setItem(getStorageKey(currentUser), JSON.stringify(stats));
@@ -45,7 +103,7 @@ const Profile = ({ currentUser }) => {
         age={stats.age}
         weight={stats.weight}
         height={stats.height}
-        streak={stats.streak}
+        streak={stats.currentStreak ?? stats.streak}
         onEditStat={handleEditStat}
       />
 
@@ -85,6 +143,10 @@ const Profile = ({ currentUser }) => {
 
     </div>
   );
+};
+
+Profile.propTypes = {
+  currentUser: PropTypes.string,
 };
 
 export default Profile;

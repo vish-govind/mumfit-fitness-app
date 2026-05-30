@@ -4,7 +4,7 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     ports:
-      - "80:80"
+      - "80:8080"
     networks:
       - app-network
 
@@ -15,7 +15,7 @@ services:
     environment:
       - NODE_ENV=development
       - JWT_SECRET=local_dev_jwt_secret_change_me_1234567890
-      - MONGODB_URI=mongodb://root:cfgmla23@mongodb:27017/mla-fitnessapp?authSource=admin
+      - MONGODB_URI=mongodb://root:${MONGO_ROOT_PASSWORD:?MONGO_ROOT_PASSWORD must be set}@mongodb:27017/mla-fitnessapp?authSource=admin
     ports:
       - "5300:5300"
     depends_on:
@@ -29,7 +29,7 @@ services:
       dockerfile: Dockerfile
     environment:
       - NODE_ENV=development
-      - MONGO_URI=mongodb://root:cfgmla23@mongodb:27017
+      - MONGO_URI=mongodb://root:${MONGO_ROOT_PASSWORD:?MONGO_ROOT_PASSWORD must be set}@mongodb:27017
     ports:
       - "5050:5050"
     depends_on:
@@ -43,7 +43,7 @@ services:
       dockerfile: Dockerfile
     environment:
       - SPRING_DATA_MONGODB_DATABASE=test
-      - SPRING_DATA_MONGODB_URI=mongodb://root:cfgmla23@mongodb:27017
+      - SPRING_DATA_MONGODB_URI=mongodb://root:${MONGO_ROOT_PASSWORD:?MONGO_ROOT_PASSWORD must be set}@mongodb:27017
       - JWT_SECRET=local_dev_jwt_secret_change_me_1234567890
     ports:
       - "8080:8080"
@@ -56,7 +56,7 @@ services:
     image: mongo:latest
     environment:
       - MONGO_INITDB_ROOT_USERNAME=root
-      - MONGO_INITDB_ROOT_PASSWORD=cfgmla23
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_ROOT_PASSWORD:?MONGO_ROOT_PASSWORD must be set}
     ports:
       - "27017:27017"
     volumes:

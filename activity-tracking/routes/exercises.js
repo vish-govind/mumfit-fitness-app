@@ -1,119 +1,70 @@
 const express = require('express');
 const router = express.Router();
+const exerciseService = require('../services/exercise.service');
+const { sendError, asyncHandler } = require('../utils/errorHandler');
+
+// keep compatibility: existing routes for listing and CRUD
 const Exercise = require('../models/exercise.model');
 
+// GET /exercise/history?username=&from=&to=
+router.get('/history', asyncHandler(async (req, res) => {
+  try {
+    const { username, from, to } = req.query;
+    const docs = await exerciseService.getHistory({ username, from, to });
+    res.json(docs);
+  } catch (err) {
+    sendError(res, err.message, err.status || 500);
+  }
+}));
+
+// POST /exercise/log
+router.post('/log', asyncHandler(async (req, res) => {
+  try {
+    const payload = req.body;
+    const doc = await exerciseService.logExercise(payload);
+    res.status(201).json({ message: 'Exercise logged', exercise: doc });
+  } catch (err) {
+    sendError(res, err.message, err.status || 500);
+  }
+}));
 
 // GET: Retrieve all exercises
-router.get('/', async (req, res) => {
-    try {
-      const exercises = await Exercise.find();
-      res.json(exercises);
-    } catch (error) {
-      res.status(400).json({ error: 'Error: ' + error.message });
-    }
-  });
-  
-// POST: Add a new exercise
-router.post('/add', async (req, res) => {
-  console.log(req.body)
-  try {
-    const {
-      username,
-      exerciseType,
-      description,
-      duration,
-      date,
-      mood,
-      withBaby,
-    } = req.body;
+router.get('/', asyncHandler(async (req, res) => {
+  const exercises = await Exercise.find();
+  res.json(exercises);
+}));
 
-    // Treat an empty mood string as "no mood selected" so the optional
-    // enum field doesn't trigger validation when the client sends "".
-    const normalisedMood = mood === '' ? undefined : mood;
+// legacy endpoints preserved
+router.post('/add', asyncHandler(async (req, res) => {
+  const newExercise = new Exercise(req.body);
+  await newExercise.save();
+  res.status(201).json({ message: 'Exercise added!', exercise: newExercise });
+}));
 
-    const newExercise = new Exercise({
-      username,
-      exerciseType,
-      description,
-      duration: Number(duration),
-      date: Date.parse(date),
-      mood: normalisedMood,
-      withBaby,
-    });
-
-    await newExercise.save();
-    res.status(201).json({ message: 'Exercise added!', exercise: newExercise });
-  } catch (error) {
-    res.status(400).json({ error: 'Error: ' + error.message });
+router.get('/:id', asyncHandler(async (req, res) => {
+  const exercise = await Exercise.findById(req.params.id);
+  if (!exercise) {
+    return sendError(res, 'Exercise not found', 404);
   }
-});
+  res.json(exercise);
+}));
 
-// GET: Retrieve an exercise by ID
-router.get('/:id', async (req, res) => {
-  try {
-    const exercise = await Exercise.findById(req.params.id);
-    if (!exercise) {
-      res.status(404).json({ error: 'Exercise not found' });
-      return;
-    }
-    res.json(exercise);
-  } catch (error) {
-    res.status(400).json({ error: 'Error: ' + error.message });
+router.delete('/:id', asyncHandler(async (req, res) => {
+  const deletedExercise = await Exercise.findByIdAndDelete(req.params.id);
+  if (!deletedExercise) {
+    return sendError(res, 'Exercise not found', 404);
   }
-});
+  res.json({ message: 'Exercise deleted.' });
+}));
 
-// DELETE: Delete an exercise by ID
-router.delete('/:id', async (req, res) => {
-  try {
-    const deletedExercise = await Exercise.findByIdAndDelete(req.params.id);
-    if (!deletedExercise) {
-      res.status(404).json({ error: 'Exercise not found' });
-      return;
-    }
-    res.json({ message: 'Exercise deleted.' });
-  } catch (error) {
-    res.status(400).json({ error: 'Error: ' + error.message });
+router.put('/update/:id', asyncHandler(async (req, res) => {
+  const exercise = await Exercise.findById(req.params.id);
+  if (!exercise) {
+    return sendError(res, 'Exercise not found', 404);
   }
-});
+  Object.assign(exercise, req.body);
+  await exercise.save();
+  res.json({ message: 'Exercise updated!', exercise });
+}));
 
-// PUT: Update an exercise by ID
-router.put('/update/:id', async (req, res) => {
-    try {
-      const {
-        username,
-        exerciseType,
-        description,
-        duration,
-        date,
-        mood,
-        withBaby,
-      } = req.body;
-
-      if (!username || !exerciseType || !description || !duration || !date) {
-        res.status(400).json({ error: 'All fields are required' });
-        return;
-      }
-
-      const exercise = await Exercise.findById(req.params.id);
-      if (!exercise) {
-        res.status(404).json({ error: 'Exercise not found' });
-        return;
-      }
-
-      exercise.username = username;
-      exercise.exerciseType = exerciseType;
-      exercise.description = description;
-      exercise.duration = Number(duration);
-      exercise.date = new Date(date);
-      if (mood !== undefined) exercise.mood = mood === '' ? undefined : mood;
-      if (withBaby !== undefined) exercise.withBaby = withBaby;
-
-      await exercise.save();
-      res.json({ message: 'Exercise updated!', exercise });
-    } catch (error) {
-      console.error(error);
-      res.status(500).json({ error: 'An error occurred while updating the exercise' });
-    }
-  });
-  
-  module.exports = router;
+module.exports = router;
