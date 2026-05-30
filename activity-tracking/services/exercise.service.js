@@ -22,6 +22,96 @@ function buildUserQuery(userContext = {}) {
   return null;
 }
 
+const SAFE_ID_PATTERN = /^[a-zA-Z0-9_.-]{1,128}$/;
+const SAFE_USERNAME_PATTERN = /^[a-zA-Z0-9_.-]{3,30}$/;
+
+function extractSafeValue(value, pattern) {
+  if (value) {
+    if (pattern.test(value)) {
+      return value.match(pattern)[0];
+    }
+  }
+
+  return null;
+}
+
+function buildLogExerciseQuery({ authUserId, username, dayStart, dayEnd, sessionId }) {
+  const safeAuthUserId = extractSafeValue(authUserId, SAFE_ID_PATTERN);
+  const safeUsername = extractSafeValue(username, SAFE_USERNAME_PATTERN);
+
+  if (safeAuthUserId || safeUsername) {
+    const query = { date: { $gte: dayStart, $lte: dayEnd } };
+
+    if (safeAuthUserId) {
+      query.authUserId = safeAuthUserId;
+    } else {
+      query.username = safeUsername;
+    }
+
+    if (sessionId) {
+      query.sessionId = sessionId;
+    }
+
+    return query;
+  }
+
+  const err = new Error('authenticated user is required');
+  err.status = 400;
+  throw err;
+}
+
+function buildLogExerciseUpdate({
+  authUserId,
+  username,
+  exerciseType,
+  description,
+  duration,
+  date,
+  mood,
+  withBaby,
+  sessionId,
+  sets,
+  reps,
+  calories,
+}) {
+  const safeAuthUserId = extractSafeValue(authUserId, SAFE_ID_PATTERN);
+  const safeUsername = extractSafeValue(username, SAFE_USERNAME_PATTERN);
+
+  const setFields = {
+    exerciseType,
+    description,
+    duration,
+    date,
+    mood,
+    withBaby,
+    sessionId,
+  };
+
+  if (safeAuthUserId) {
+    setFields.authUserId = safeAuthUserId;
+  }
+
+  if (safeUsername) {
+    setFields.username = safeUsername;
+  }
+
+  if (sets !== undefined) {
+    setFields.sets = sets;
+  }
+
+  if (reps !== undefined) {
+    setFields.reps = reps;
+  }
+
+  if (calories !== undefined) {
+    setFields.calories = calories;
+  }
+
+  return {
+    $set: setFields,
+  };
+}
+
 /**
  * Validates required fields are present and non-empty.
  */
@@ -159,38 +249,10 @@ async function logExercise(payload) {
   const d = parseDateOrNow(date);
   const dayStart = startOfDay(d);
   const dayEnd = endOfDay(d);
-
-  // Re-derive safe values from normalized fields using explicit regex extraction.
-  // This breaks the taint chain for SonarQube by avoiding direct use of payload-derived values.
-  const SAFE_ID_PATTERN = /^[a-zA-Z0-9_.\-]{1,128}$/;
-  const SAFE_USERNAME_PATTERN = /^[a-zA-Z0-9_.\-]{3,30}$/;
-
-  const safeAuthUserId = (authUserId && SAFE_ID_PATTERN.test(authUserId))
-    ? authUserId.match(SAFE_ID_PATTERN)[0]
-    : null;
-
-  const safeUsername = (username && SAFE_USERNAME_PATTERN.test(username))
-    ? username.match(SAFE_USERNAME_PATTERN)[0]
-    : null;
-
-  if (!safeAuthUserId && !safeUsername) {
-    const err = new Error('authenticated user is required');
-    err.status = 400;
-    throw err;
-  }
-
-  // Build query using only sanitized discriminators.
-  const query = { date: { $gte: dayStart, $lte: dayEnd } };
-  if (safeAuthUserId) {
-    query.authUserId = safeAuthUserId;
-  } else {
-    query.username = safeUsername;
-  }
-
-  if (sessionId) query.sessionId = sessionId;
-
-  // Extract and whitelist only permitted update fields
-  const updateFields = {
+  const query = buildLogExerciseQuery({ authUserId, username, dayStart, dayEnd, sessionId });
+  const update = buildLogExerciseUpdate({
+    authUserId,
+    username,
     exerciseType,
     description,
     duration,
@@ -198,21 +260,10 @@ async function logExercise(payload) {
     mood,
     withBaby,
     sessionId,
-  };
-
-  // Only include sets, reps, calories if they are defined
-  if (sets !== undefined) updateFields.sets = sets;
-  if (reps !== undefined) updateFields.reps = reps;
-  if (calories !== undefined) updateFields.calories = calories;
-
-  // Always set the authenticated user fields to prevent privilege escalation
-  const update = {
-    $set: {
-      ...(safeAuthUserId ? { authUserId: safeAuthUserId } : {}),
-      ...(safeUsername ? { username: safeUsername } : {}),
-      ...updateFields,
-    },
-  };
+    sets,
+    reps,
+    calories,
+  });
 
   const options = { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true };
 
