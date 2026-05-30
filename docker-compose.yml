@@ -52,6 +52,15 @@ services:
     networks:
       - app-network
 
+  health-service:
+    build:
+      context: ./health-service
+      dockerfile: Dockerfile
+    ports:
+      - "8083:8083"
+    networks:
+      - app-network
+
   mongodb:
     image: mongo:latest
     environment:
