@@ -40,6 +40,10 @@ async function logExercise(payload) {
 
   if (sessionId) query.sessionId = sessionId;
 
+  const hasSets = sets === undefined;
+  const hasReps = reps === undefined;
+  const hasCalories = calories === undefined;
+
   const update = {
     $set: {
       username,
@@ -50,9 +54,9 @@ async function logExercise(payload) {
       mood,
       withBaby: !!withBaby,
       sessionId: sessionId || null,
-      sets: sets !== undefined ? Number(sets) : undefined,
-      reps: reps !== undefined ? Number(reps) : undefined,
-      calories: calories !== undefined ? Number(calories) : undefined,
+      sets: hasSets ? undefined : Number(sets),
+      reps: hasReps ? undefined : Number(reps),
+      calories: hasCalories ? undefined : Number(calories),
     },
   };
 
@@ -61,7 +65,7 @@ async function logExercise(payload) {
   const result = await Exercise.findOneAndUpdate(query, update, options).exec();
   // update user streak asynchronously (do not block response)
   try {
-    if (result && result.username) {
+    if (result?.username) {
       await streakService.updateUserStreak(result.username, result.date);
     }
   } catch (e) {
@@ -86,7 +90,88 @@ async function getHistory({ username, from, to }) {
   return docs;
 }
 
+function parseRequiredDate(rawDate, fieldName) {
+  const parsed = new Date(rawDate);
+  if (Number.isNaN(parsed.getTime())) {
+    const err = new Error(`${fieldName} must be a valid date in YYYY-MM-DD format`);
+    err.status = 400;
+    throw err;
+  }
+  return parsed;
+}
+
+async function getWeeklyJournal({ username, start, end }) {
+  if (!username) {
+    const err = new Error('username is required');
+    err.status = 400;
+    throw err;
+  }
+
+  if (!start || !end) {
+    const err = new Error('start and end are required in YYYY-MM-DD format');
+    err.status = 400;
+    throw err;
+  }
+
+  const startDate = startOfDay(parseRequiredDate(start, 'start'));
+  const endDate = endOfDay(parseRequiredDate(end, 'end'));
+
+  if (endDate < startDate) {
+    const err = new Error('end must be greater than or equal to start');
+    err.status = 400;
+    throw err;
+  }
+
+  const [stats, entries] = await Promise.all([
+    Exercise.aggregate([
+      {
+        $match: {
+          username,
+          date: { $gte: startDate, $lte: endDate },
+        },
+      },
+      {
+        $group: {
+          _id: '$exerciseType',
+          totalDuration: { $sum: '$duration' },
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          exerciseType: '$_id',
+          totalDuration: 1,
+        },
+      },
+      {
+        $sort: { exerciseType: 1 },
+      },
+    ]).exec(),
+    Exercise.find({
+      username,
+      date: { $gte: startDate, $lte: endDate },
+    })
+      .sort({ date: -1 })
+      .lean()
+      .exec(),
+  ]);
+
+  const totalMinutes = stats.reduce((total, item) => total + (Number(item.totalDuration) || 0), 0);
+
+  return {
+    period: {
+      start: startDate,
+      end: endDate,
+    },
+    stats,
+    entries,
+    totalMinutes,
+    totalSessions: entries.length,
+  };
+}
+
 module.exports = {
   logExercise,
   getHistory,
+  getWeeklyJournal,
 };

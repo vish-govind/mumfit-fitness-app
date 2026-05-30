@@ -1,0 +1,9 @@
+node_modules
+build
+.git
+.gitignore
+Dockerfile
+npm-debug.log
+coverage
+cypress/videos
+cypress/screenshots

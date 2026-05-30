@@ -3,9 +3,10 @@ export function getServiceUrl(port, explicitEnvVar) {
     return explicitEnvVar;
   }
 
-  if (typeof window !== 'undefined') {
-    const host = window.location.hostname;
-    const match = host.match(/^(.*)-\d+\.app\.github\.dev$/);
+  if (globalThis.window !== undefined) {
+    const host = globalThis.window.location.hostname;
+    const githubDevHostPattern = /^(.*)-\d+\.app\.github\.dev$/;
+    const match = githubDevHostPattern.exec(host);
 
     if (match) {
       return `https://${match[1]}-${port}.app.github.dev`;

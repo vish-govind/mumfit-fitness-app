@@ -8,35 +8,7 @@ import WomensHealthSection from './WomensHealthSection';
 import ActivityLevelSelector from './ActivityLevelSelector';
 import PropTypes from 'prop-types';
 import { getServiceUrl } from '../utils/getServiceUrl';
-
-const getStorageKey = (username) => `stats_${username}`;
-
-const normalizeNumber = (value) => {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : null;
-};
-
-const readStoredStats = (username) => {
-  const saved = localStorage.getItem(getStorageKey(username));
-  if (!saved) {
-    return { ...defaultStats };
-  }
-
-  try {
-    const parsed = JSON.parse(saved);
-    const currentStreak = normalizeNumber(parsed.currentStreak ?? parsed.streak) ?? 0;
-    const longestStreak = normalizeNumber(parsed.longestStreak ?? parsed.currentStreak ?? parsed.streak) ?? 0;
-    return {
-      ...defaultStats,
-      ...parsed,
-      currentStreak,
-      longestStreak,
-      streak: normalizeNumber(parsed.streak ?? currentStreak) ?? currentStreak,
-    };
-  } catch {
-    return { ...defaultStats };
-  }
-};
+import { readStoredStats, persistStats } from '../utils/storageHelpers';
 
 const defaultStats = {
   age: null,
@@ -53,7 +25,7 @@ const defaultStats = {
 
 const Profile = ({ currentUser }) => {
   const [stats, setStats] = useState(() => {
-    return readStoredStats(currentUser);
+    return readStoredStats(currentUser, defaultStats);
   });
 
   useEffect(() => {
@@ -84,7 +56,7 @@ const Profile = ({ currentUser }) => {
   }, [currentUser]);
 
   useEffect(() => {
-    localStorage.setItem(getStorageKey(currentUser), JSON.stringify(stats));
+    persistStats(currentUser, stats);
   }, [stats, currentUser]);
 
   const handleEditStat = (key, value) => {

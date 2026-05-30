@@ -27,11 +27,14 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response && error.response.status === 401) {
+        if (error.response?.status === 401) {
             localStorage.removeItem('authToken');
             localStorage.removeItem('userId');
             localStorage.removeItem('username');
-            window.location.href = '/login';
+
+            if (globalThis.window !== undefined) {
+                globalThis.window.location.href = '/login';
+            }
         }
 
         return Promise.reject(error);

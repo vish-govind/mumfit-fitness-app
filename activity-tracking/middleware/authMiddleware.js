@@ -3,7 +3,7 @@ const jwt = require('jsonwebtoken');
 const authMiddleware = (req, res, next) => {
   const authHeader = req.headers.authorization;
 
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+  if (!authHeader?.startsWith('Bearer ')) {
     return res.status(401).json({ error: 'Missing or invalid Authorization header.' });
   }
 
@@ -15,13 +15,14 @@ const authMiddleware = (req, res, next) => {
     return res.status(500).json({ error: 'JWT secret not configured.' });
   }
 
-  try {
-    const decoded = jwt.verify(token, jwtSecret);
+  return jwt.verify(token, jwtSecret, (error, decoded) => {
+    if (error || !decoded) {
+      return res.status(401).json({ error: 'Invalid or expired token.' });
+    }
+
     req.user = { userId: decoded.sub, username: decoded.username || null };
-    next();
-  } catch (error) {
-    return res.status(401).json({ error: 'Invalid or expired token.' });
-  }
+    return next();
+  });
 };
 
 module.exports = authMiddleware;

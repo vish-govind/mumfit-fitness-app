@@ -17,6 +17,17 @@ router.get('/history', asyncHandler(async (req, res) => {
   }
 }));
 
+// GET /exercise/weekly?username=&start=&end=
+router.get('/weekly', asyncHandler(async (req, res) => {
+  try {
+    const { username, start, end } = req.query;
+    const payload = await exerciseService.getWeeklyJournal({ username, start, end });
+    res.json(payload);
+  } catch (err) {
+    sendError(res, err.message, err.status || 500);
+  }
+}));
+
 // POST /exercise/log
 router.post('/log', asyncHandler(async (req, res) => {
   try {

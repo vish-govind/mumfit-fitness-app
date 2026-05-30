@@ -2,7 +2,15 @@ import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { Button } from 'react-bootstrap';
 import moment from 'moment';
+import PropTypes from 'prop-types';
+import { getServiceUrl } from '../utils/getServiceUrl';
 import './journal.css';
+
+const DEMO_EXERCISES = [
+  { exerciseType: 'Walking', totalDuration: 30 },
+  { exerciseType: 'Yoga', totalDuration: 45 },
+  { exerciseType: 'Mat Pilates', totalDuration: 25 },
+];
 
 const Journal = ({ currentUser }) => {
   const [startDate, setStartDate] = useState(moment().startOf('week').toDate());
@@ -10,18 +18,25 @@ const Journal = ({ currentUser }) => {
   const [exercises, setExercises] = useState([]);
 
   const fetchExercises = useCallback(async () => {
+    const effectiveUser = String(currentUser || localStorage.getItem('username') || '').trim();
+    if (!effectiveUser) {
+      setExercises(DEMO_EXERCISES);
+      return;
+    }
+
     try {
-      const url = `http://localhost:5050/stats/weekly/?user=${currentUser}&start=${moment(startDate).format('YYYY-MM-DD')}&end=${moment(endDate).format('YYYY-MM-DD')}`;
+      const baseUrl = getServiceUrl(5300, process.env.REACT_APP_API_URL);
+      const url = `${baseUrl}/exercises/weekly?username=${encodeURIComponent(effectiveUser)}&start=${moment(startDate).format('YYYY-MM-DD')}&end=${moment(endDate).format('YYYY-MM-DD')}`;
       const response = await axios.get(url);
-      console.log('API Response:', response.data);
+
       if (response.data.stats && Array.isArray(response.data.stats)) {
         setExercises(response.data.stats);
       } else {
-        console.error('Unexpected response structure:', response.data);
         setExercises([]);
       }
     } catch (error) {
       console.error('Failed to fetch exercises', error);
+      setExercises(DEMO_EXERCISES);
     }
   }, [currentUser, startDate, endDate]);
 
@@ -50,8 +65,8 @@ const Journal = ({ currentUser }) => {
         </div>
       <ul>
         {exercises && exercises.length > 0 ? (
-          exercises.map((exercise, index) => (
-            <li key={index} className="exercise-journal-data">
+          exercises.map((exercise) => (
+            <li key={`${exercise.exerciseType}-${exercise.totalDuration}`} className="exercise-journal-data">
               {exercise.exerciseType} - {exercise.totalDuration} minutes
             </li>
           ))
@@ -61,6 +76,10 @@ const Journal = ({ currentUser }) => {
       </ul>
     </div>
   );
+};
+
+Journal.propTypes = {
+  currentUser: PropTypes.string,
 };
 
 export default Journal;

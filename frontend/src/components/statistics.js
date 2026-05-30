@@ -3,64 +3,10 @@ import axios from 'axios';
 import moment from 'moment';
 import PropTypes from 'prop-types';
 import { getServiceUrl } from '../utils/getServiceUrl';
+import { persistStreakSummary, readStoredStreakSummary } from '../utils/storageHelpers';
 import StatsTopCards from './StatsTopCards';
 import ExerciseLog from './ExerciseLog';
 import './statistics.css';
-
-const getStatsStorageKey = (username) => `stats_${username}`;
-
-const persistStreakSummary = (username, summary) => {
-  if (!username) return;
-
-  const nextSummary = {
-    currentStreak: Number(summary.currentStreak) || 0,
-    longestStreak: Number(summary.longestStreak) || 0,
-    streakFreezeCount: Number(summary.streakFreezeCount) || 0,
-    streak: Number(summary.currentStreak) || 0,
-  };
-
-  try {
-    const saved = localStorage.getItem(getStatsStorageKey(username));
-    const parsed = saved ? JSON.parse(saved) : {};
-    localStorage.setItem(
-      getStatsStorageKey(username),
-      JSON.stringify({
-        ...parsed,
-        ...nextSummary,
-      }),
-    );
-  } catch {
-    localStorage.setItem(getStatsStorageKey(username), JSON.stringify(nextSummary));
-  }
-};
-
-const readStoredStreak = (username) => {
-  const saved = localStorage.getItem(getStatsStorageKey(username));
-  if (!saved) return 0;
-  try {
-    const parsed = JSON.parse(saved);
-    return Number(parsed.streak) || 0;
-  } catch {
-    return 0;
-  }
-};
-
-const readStoredStreakSummary = (username) => {
-  const saved = localStorage.getItem(getStatsStorageKey(username));
-  if (!saved) {
-    return { currentStreak: 0, longestStreak: 0, streakFreezeCount: 0 };
-  }
-  try {
-    const parsed = JSON.parse(saved);
-    return {
-      currentStreak: Number(parsed.currentStreak ?? parsed.streak) || 0,
-      longestStreak: Number(parsed.longestStreak ?? parsed.currentStreak ?? parsed.streak) || 0,
-      streakFreezeCount: Number(parsed.streakFreezeCount) || 0,
-    };
-  } catch {
-    return { currentStreak: 0, longestStreak: 0, streakFreezeCount: 0 };
-  }
-};
 
 const computeRestDaysThisWeek = (exercises) => {
   if (!Array.isArray(exercises) || exercises.length === 0) return 0;
@@ -279,4 +225,4 @@ Statistics.propTypes = {
 };
 
 export default Statistics;
-export { computeRestDaysThisWeek, readStoredStreak, readStoredStreakSummary };
+export { computeRestDaysThisWeek, readStoredStreakSummary };
