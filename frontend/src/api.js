@@ -113,16 +113,28 @@ export const getCurrentProfile = getProfile;
 
 export const getHealthRecommendations = async (healthData) => {
     try {
+export const getHealthRecommendations = async (healthData) => {
+    try {
+
         const response = await healthApi.post(
             '/api/health/recommendations',
             healthData
         );
         return response.data;
     } catch (error) {
+
+        return response.data;
+
+    } catch (error) {
+
         console.error(
             'Error fetching health recommendations:',
             error
         );
+        throw error;
+    }
+};
+
         throw error;
     }
 };

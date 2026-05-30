@@ -1,9 +1,21 @@
-import React from 'react';
+import React, { useState } from 'react';
 import BMICalculator from './BMICalculator';
 import DailyRecommendations from './DailyRecommendations';
 import './bmi.css';
 
 function BMIPage() {
+
+    const [bmiData, setBmiData] = useState({
+        bmi: 22.8,
+        category: "Normal",
+        bmr: 0,
+        calories: 1550,
+        water: 2.3
+    });
+  const pregnant = true;
+   const breastFeeding = false;
+
+
     return (
         <div className="bmi-container">
             <h1 className="bmi-title">Your Health at a Glance</h1>
@@ -11,8 +23,16 @@ function BMIPage() {
                 Understand your BMI and daily needs to support a healthy lifestyle.
             </p>
 
-            <BMICalculator />
-            <DailyRecommendations />
+            <BMICalculator
+                bmiData={bmiData}
+                setBmiData={setBmiData} />
+
+
+            <DailyRecommendations
+                calories={bmiData.calories}
+                water={bmiData.water}
+                pregnant={pregnant}
+                breastFeeding={breastFeeding} />
 
         </div>
     );

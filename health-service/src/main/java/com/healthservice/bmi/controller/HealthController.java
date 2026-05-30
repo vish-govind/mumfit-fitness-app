@@ -1,20 +1,24 @@
 package com.healthservice.bmi.controller;
 
-import org.slf4j.LoggerFactory;
+import com.healthservice.bmi.model.HealthRequest;
+import com.healthservice.bmi.model.HealthResponse;
+import com.healthservice.bmi.service.HealthService;
+
 import org.slf4j.Logger;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.slf4j.LoggerFactory;
+
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.healthservice.bmi.model.BmiResponse;
-import com.healthservice.bmi.service.HealthService;
 
 @RestController
 @RequestMapping("/api/health")
 public class HealthController {
 
-    private static final Logger logger = LoggerFactory.getLogger(HealthController.class);
+    private static final Logger logger =
+            LoggerFactory.getLogger(HealthController.class);
 
     private final HealthService healthService;
 
@@ -22,13 +26,21 @@ public class HealthController {
         this.healthService = healthService;
     }
 
-    @GetMapping("/bmi")
-    public BmiResponse getBmi(
-            @RequestParam double height,
-            @RequestParam double weight,
-            @RequestParam int age) {
-        logger.info("Received BMI request with height={}, weight={} and age={}", height, weight, age);
+    @PostMapping("/recommendations")
+    public HealthResponse getHealthRecommendations(
+            @RequestBody HealthRequest request) {
 
-        return healthService.calculateBmi(height, weight, age);
+        logger.info(
+                "Received request: age={}, height={}, weight={}, gender={}, activityLevel={}, pregnant={}, breastFeeding={}",
+                request.getAge(),
+                request.getHeight(),
+                request.getWeight(),
+                request.getGender(),
+                request.getActivityLevel(),
+                request.isPregnant(),
+                request.isBreastFeeding()
+        );
+
+        return healthService.calculateHealthMetrics(request);
     }
 }
