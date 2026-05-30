@@ -24,6 +24,7 @@ function buildUserQuery(userContext = {}) {
 
 const SAFE_ID_PATTERN = /^[a-zA-Z0-9_.-]{1,128}$/;
 const SAFE_USERNAME_PATTERN = /^[a-zA-Z0-9_.-]{3,30}$/;
+const SAFE_SESSION_ID_PATTERN = /^[a-zA-Z0-9_.-]{1,128}$/;
 
 function extractSafeValue(value, pattern) {
   if (value) {
@@ -38,6 +39,7 @@ function extractSafeValue(value, pattern) {
 function buildLogExerciseQuery({ authUserId, username, dayStart, dayEnd, sessionId }) {
   const safeAuthUserId = extractSafeValue(authUserId, SAFE_ID_PATTERN);
   const safeUsername = extractSafeValue(username, SAFE_USERNAME_PATTERN);
+  const safeSessionId = extractSafeValue(sessionId, SAFE_SESSION_ID_PATTERN);
 
   if (safeAuthUserId || safeUsername) {
     const query = { date: { $gte: dayStart, $lte: dayEnd } };
@@ -48,8 +50,8 @@ function buildLogExerciseQuery({ authUserId, username, dayStart, dayEnd, session
       query.username = safeUsername;
     }
 
-    if (sessionId) {
-      query.sessionId = sessionId;
+    if (safeSessionId) {
+      query.sessionId = safeSessionId;
     }
 
     return query;
@@ -76,6 +78,7 @@ function buildLogExerciseUpdate({
 }) {
   const safeAuthUserId = extractSafeValue(authUserId, SAFE_ID_PATTERN);
   const safeUsername = extractSafeValue(username, SAFE_USERNAME_PATTERN);
+  const safeSessionId = extractSafeValue(sessionId, SAFE_SESSION_ID_PATTERN);
 
   const setFields = {
     exerciseType,
@@ -84,7 +87,7 @@ function buildLogExerciseUpdate({
     date,
     mood,
     withBaby,
-    sessionId,
+    sessionId: safeSessionId,
   };
 
   if (safeAuthUserId) {
