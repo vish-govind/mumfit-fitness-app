@@ -151,37 +151,41 @@ async function logExercise(payload) {
   const dayStart = startOfDay(d);
   const dayEnd = endOfDay(d);
 
+  // Build query with only whitelisted fields for document lookup
   const query = {
     ...(authUserId ? { authUserId } : {}),
     username,
-    exerciseType,
     date: { $gte: dayStart, $lte: dayEnd },
   };
 
   if (sessionId) query.sessionId = sessionId;
 
-  const hasSets = sets === undefined;
-  const hasReps = reps === undefined;
-  const hasCalories = calories === undefined;
+  // Extract and whitelist only permitted update fields
+  const updateFields = {
+    exerciseType,
+    description,
+    duration,
+    date: d,
+    mood,
+    withBaby,
+    sessionId,
+  };
 
+  // Only include sets, reps, calories if they are defined
+  if (sets !== undefined) updateFields.sets = sets;
+  if (reps !== undefined) updateFields.reps = reps;
+  if (calories !== undefined) updateFields.calories = calories;
+
+  // Always set the authenticated user fields to prevent privilege escalation
   const update = {
     $set: {
       authUserId,
       username,
-      exerciseType,
-      description,
-      duration,
-      date: d,
-      mood,
-      withBaby,
-      sessionId,
-      sets: hasSets ? undefined : sets,
-      reps: hasReps ? undefined : reps,
-      calories: hasCalories ? undefined : calories,
+      ...updateFields,
     },
   };
 
-  const options = { upsert: true, new: true, setDefaultsOnInsert: true };
+  const options = { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true };
 
   const result = await Exercise.findOneAndUpdate(query, update, options).exec();
   // update user streak asynchronously (do not block response)
