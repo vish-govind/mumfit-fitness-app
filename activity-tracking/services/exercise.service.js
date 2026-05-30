@@ -108,9 +108,18 @@ function validateAndNormalizeExercisePayload(payload) {
   const coercedCalories = (calories !== undefined && calories !== null) ? Number(calories) : undefined;
 
   // Return normalized payload
+  const normalizedUsername = username ? String(username).trim() : undefined;
+
+  // Strict username validation to avoid unsafe characters being used in DB filters
+  if (normalizedUsername && !/^[a-zA-Z0-9_.-]{3,30}$/.test(normalizedUsername)) {
+    const err = new Error('Invalid username format');
+    err.status = 400;
+    throw err;
+  }
+
   return {
     authUserId: authUserId ? String(authUserId).trim() : undefined,
-    username: String(username).trim(),
+    username: normalizedUsername,
     exerciseType,
     date,
     duration: durationNum,
@@ -152,11 +161,18 @@ async function logExercise(payload) {
   const dayEnd = endOfDay(d);
 
   // Build query with only whitelisted fields for document lookup
-  const query = {
-    ...(authUserId ? { authUserId } : {}),
-    username,
-    date: { $gte: dayStart, $lte: dayEnd },
-  };
+  // Build query using only safe discriminators. Prefer authUserId when available.
+  const query = { date: { $gte: dayStart, $lte: dayEnd } };
+  if (authUserId) {
+    query.authUserId = authUserId;
+  } else if (username) {
+    // username has been validated in the normalization step
+    query.username = username;
+  } else {
+    const err = new Error('authenticated user is required');
+    err.status = 400;
+    throw err;
+  }
 
   if (sessionId) query.sessionId = sessionId;
 
