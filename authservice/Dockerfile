@@ -1,4 +1,4 @@
-FROM gradle:7.2-jdk8 AS build
+FROM gradle:8.5-jdk21 AS build
 
 WORKDIR /home/gradle/src
 
@@ -7,7 +7,7 @@ COPY src ./src
 
 RUN gradle bootJar --no-daemon
 
-FROM eclipse-temurin:8-jre-ubi9-minimal
+FROM eclipse-temurin:21-jre-ubi9-minimal
 
 EXPOSE 8080
 

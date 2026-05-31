@@ -38,18 +38,21 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response && error.response.status === 401) {
+        if (error.response?.status === 401) {
             localStorage.removeItem('authToken');
             localStorage.removeItem('userId');
             localStorage.removeItem('username');
-            window.location.href = '/login';
+
+            if (globalThis.window !== undefined) {
+                globalThis.window.location.href = '/login';
+            }
         }
 
         return Promise.reject(error);
     }
 );
 
-export const trackExercise = payload => api.post(`/exercises/add`, payload);
+export const trackExercise = payload => api.post(`/exercises/log`, payload);
 
 export const getProfile = async () => {
     try {
@@ -61,9 +64,14 @@ export const getProfile = async () => {
     }
 };
 
+export const getExercises = async () => {
+    const response = await api.get('/exercises');
+    return response.data;
+};
+
 export const updateProfile = async (profileData) => {
     try {
-        const response = await api.post(`/profile`, profileData);
+        const response = await api.put(`/profile/update`, profileData);
         return response.data;
     } catch (error) {
         console.error('Error updating profile:', error);
@@ -71,23 +79,50 @@ export const updateProfile = async (profileData) => {
     }
 };
 
+export const getStatisticsDayActivities = async (date) => {
+    const response = await api.get('/statistics/day', { params: { date } });
+    return response.data;
+};
+
+export const getStatisticsWeekSummary = async (weekStart) => {
+    const response = await api.get('/statistics/week', { params: { start: weekStart } });
+    return response.data;
+};
+
+export const getWaterToday = async () => {
+    const response = await api.get('/water/today');
+    return response.data;
+};
+
+export const incrementWater = async () => {
+    const response = await api.post('/water/increment');
+    return response.data;
+};
+
+export const decrementWater = async () => {
+    const response = await api.post('/water/decrement');
+    return response.data;
+};
+
+export const freezeStreak = async () => {
+    const response = await api.post('/streak/freeze', {});
+    return response.data;
+};
+
+export const getCurrentProfile = getProfile;
+
 export const getHealthRecommendations = async (healthData) => {
     try {
-
         const response = await healthApi.post(
             '/api/health/recommendations',
             healthData
         );
-
         return response.data;
-
     } catch (error) {
-
         console.error(
             'Error fetching health recommendations:',
             error
         );
-
         throw error;
     }
 };

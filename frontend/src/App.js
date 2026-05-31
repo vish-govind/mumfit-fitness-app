@@ -15,8 +15,13 @@ import BMIPage from './components/bmi/BMIPage';
 
 const THEME_STORAGE_KEY = 'mumfit-theme';
 
+const getStoredAuthState = () => ({
+  isLoggedIn: Boolean(localStorage.getItem('authToken')),
+  currentUser: localStorage.getItem('username') || '',
+});
+
 const canUseMatchMedia = () =>
-  typeof globalThis.window !== 'undefined' && typeof globalThis.matchMedia === 'function';
+  globalThis.window !== undefined && globalThis.matchMedia !== undefined;
 
 const getSystemPreferredTheme = () => {
   if (!canUseMatchMedia()) {
@@ -36,21 +41,11 @@ const getInitialTheme = () => {
 };
 
 function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [currentUser, setCurrentUser] = useState('');
+  const [isLoggedIn, setIsLoggedIn] = useState(() => getStoredAuthState().isLoggedIn);
+  const [currentUser, setCurrentUser] = useState(() => getStoredAuthState().currentUser);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [showLogoutToast, setShowLogoutToast] = useState(false);
   const [theme, setTheme] = useState(getInitialTheme);
-
-  useEffect(() => {
-    const token = localStorage.getItem('authToken');
-    const savedUsername = localStorage.getItem('username');
-
-    if (token) {
-      setIsLoggedIn(true);
-      setCurrentUser(savedUsername || '');
-    }
-  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

@@ -2,9 +2,11 @@ const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
 const config = require('./config.json');
+const { errorHandlerMiddleware } = require('./utils/errorHandler');
 require('dotenv').config();
 
 const app = express();
+app.disable('x-powered-by');
 const port = process.env.PORT || 5300;
 const mongoUri = process.env.MONGODB_URI || config.mongoUri || 'mongodb://localhost:27017/mla-fitnessapp';
 
@@ -44,13 +46,36 @@ function log(level, message, meta = {}) {
 }
 
 // Middleware setup
-app.use(cors());
+const allowedOrigins = new Set((
+  process.env.CORS_ORIGINS
+  || 'http://localhost,http://localhost:80,http://localhost:3000,http://127.0.0.1,http://127.0.0.1:80,http://127.0.0.1:3000'
+)
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean));
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.has(origin)) {
+        callback(null, true);
+        return;
+      }
+
+      callback(new Error('CORS origin not allowed'));
+    },
+    methods: ['GET', 'HEAD', 'POST', 'OPTIONS', 'PUT', 'PATCH', 'DELETE'],
+  })
+);
 app.use(express.json());
 // Use app.all to explicitly declare that this logging middleware handles all HTTP methods.
 app.all('*', (_req, res, next) => {
   const start = Date.now();
   res.on('finish', () => {
     log('info', 'http_request', {
+      method: _req.method,
+      path: _req.originalUrl,
+      origin: _req.headers.origin || null,
       status: res.statusCode,
       duration_ms: Date.now() - start,
     });
@@ -75,19 +100,24 @@ connection.on('error', () => {
 const exercisesRouter = require('./routes/exercises');
 const usersRouter = require('./routes/users');
 const profileRouter = require('./routes/profile');
+const statisticsRouter = require('./routes/statistics');
 app.use('/exercises', exercisesRouter);
 app.use('/users', usersRouter);
 app.use('/profile', profileRouter);
+const waterRouter = require('./routes/water');
+app.use('/water', waterRouter);
+const streakRouter = require('./routes/streak');
+app.use('/streak', streakRouter);
+app.use('/statistics', statisticsRouter);
 
-// Error handling middleware
-app.use((_err, _req, res, _next) => {
-  log('error', 'unhandled_error', { status: 500 });
-  res.status(500).send('Something went wrong!');
-});
+// Unified error handling middleware
+app.use(errorHandlerMiddleware);
 
-// Start the server
-app.listen(port, () => {
-  log('info', 'server_started', { port });
-});
+// Start the server only when run directly (avoid listening during tests)
+if (require.main === module) {
+  app.listen(port, () => {
+    log('info', 'server_started', { port });
+  });
+}
 
-module.exports = app;  
+module.exports = app;

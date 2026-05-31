@@ -1,23 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import axios from 'axios';
 import moment from 'moment';
-import { getServiceUrl } from '../utils/getServiceUrl';
+import PropTypes from 'prop-types';
+import { freezeStreak, getExercises, getProfile } from '../api';
 import StatsTopCards from './StatsTopCards';
 import ExerciseLog from './ExerciseLog';
 import './statistics.css';
-
-const getStatsStorageKey = (username) => `stats_${username}`;
-
-const readStoredStreak = (username) => {
-  const saved = localStorage.getItem(getStatsStorageKey(username));
-  if (!saved) return 0;
-  try {
-    const parsed = JSON.parse(saved);
-    return Number(parsed.streak) || 0;
-  } catch {
-    return 0;
-  }
-};
 
 const computeRestDaysThisWeek = (exercises) => {
   if (!Array.isArray(exercises) || exercises.length === 0) return 0;
@@ -43,30 +30,50 @@ const computeRestDaysThisWeek = (exercises) => {
   return restDays;
 };
 
-const getActivityTrackingUrl = (path) => {
-  const base = getServiceUrl(5300, process.env.REACT_APP_API_URL);
-  return `${base}${path}`;
-};
-
 const Statistics = ({ currentUser }) => {
   const [exercises, setExercises] = useState([]);
-  const [streak, setStreak] = useState(() => readStoredStreak(currentUser));
+  const [profileSummary, setProfileSummary] = useState({ currentStreak: 0, bestStreak: 0, streakFreezeCount: 0 });
+
+  const fetchProfileSummary = useCallback(async () => {
+    try {
+      const profile = await getProfile();
+      setProfileSummary({
+        currentStreak: Number(profile.currentStreak) || 0,
+        bestStreak: Number(profile.bestStreak) || 0,
+        streakFreezeCount: Number(profile.streakFreezeCount) || 0,
+      });
+    } catch (error) {
+      console.error('[Statistics] Failed to fetch profile summary', error);
+      setProfileSummary({ currentStreak: 0, bestStreak: 0, streakFreezeCount: 0 });
+    }
+  }, []);
 
   useEffect(() => {
-    setStreak(readStoredStreak(currentUser));
-  }, [currentUser]);
+    fetchProfileSummary();
+  }, [fetchProfileSummary, currentUser]);
+
+  const handleFreeze = useCallback(async () => {
+    try {
+      const response = await freezeStreak();
+      setProfileSummary({
+        currentStreak: Number(response.currentStreak) || 0,
+        bestStreak: Number(response.bestStreak || response.longestStreak) || 0,
+        streakFreezeCount: Number(response.streakFreezeCount) || 0,
+      });
+    } catch (error) {
+      console.error('Failed to freeze streak', error);
+    }
+  }, []);
 
   const fetchExercises = useCallback(async () => {
-    if (!currentUser) return;
     try {
-      const response = await axios.get(getActivityTrackingUrl('/exercises'));
-      const all = Array.isArray(response.data) ? response.data : [];
-      setExercises(all.filter((exercise) => exercise.username === currentUser));
+      const response = await getExercises();
+      setExercises(Array.isArray(response) ? response : []);
     } catch (error) {
       console.error('Failed to fetch exercises', error);
       setExercises([]);
     }
-  }, [currentUser]);
+  }, []);
 
   useEffect(() => {
     fetchExercises();
@@ -76,7 +83,14 @@ const Statistics = ({ currentUser }) => {
 
   return (
     <div className="stats-page">
-      <StatsTopCards currentUser={currentUser} streak={streak} restDays={restDays} />
+      <StatsTopCards
+        currentUser={currentUser}
+        currentStreak={profileSummary.currentStreak}
+        bestStreak={profileSummary.bestStreak}
+        freezeCount={profileSummary.streakFreezeCount}
+        onFreeze={handleFreeze}
+        restDays={restDays}
+      />
       <ExerciseLog
         exercises={exercises}
         currentUser={currentUser}
@@ -86,5 +100,9 @@ const Statistics = ({ currentUser }) => {
   );
 };
 
+Statistics.propTypes = {
+  currentUser: PropTypes.string,
+};
+
 export default Statistics;
-export { computeRestDaysThisWeek, readStoredStreak };
+export { computeRestDaysThisWeek };

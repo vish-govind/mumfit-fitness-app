@@ -78,9 +78,31 @@ if you're missing any version, please contact your course administrator.
 
 
 ### Building entire project with Docker (+ starting containers up)
-```sh
-docker-compose up --build
-```
+
+#### Required first-time setup: configure MongoDB password via environment
+
+Before running Docker Compose, you must define `MONGO_ROOT_PASSWORD` in a local `.env` file.
+
+Step-by-step:
+
+1. Open a terminal in the project root.
+2. Copy the template file:
+  ```sh
+  cp .env.example .env
+  ```
+3. Open `.env` and set a strong password:
+  ```env
+  MONGO_ROOT_PASSWORD=your-strong-password-here
+  ```
+4. Save the file.
+5. Start services:
+  ```sh
+  docker-compose up --build
+  ```
+
+Notes:
+- `.env` is local-only and should not be committed.
+- If teammates pull latest changes, each teammate must create their own `.env` once.
 
 ### Start existing containers (no rebuild of images)
 ```sh
@@ -137,7 +159,7 @@ docker run --name mongodb -d -p 27017:27017 -v mongodbdata:/data/db mongo:latest
 ### Connect to MongoDB
 
 ```
-mongosh -u root -p cfgmla23 --authenticationDatabase admin --host localhost --port 27017
+mongosh -u root -p "$MONGO_ROOT_PASSWORD" --authenticationDatabase admin --host localhost --port 27017
 ```
 
 show registered activities:

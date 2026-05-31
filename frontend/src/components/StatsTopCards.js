@@ -1,45 +1,46 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import PropTypes from 'prop-types';
 import { Clock, Droplets, Flame, Minus, Plus, Snowflake } from 'lucide-react';
+import { decrementWater, getWaterToday, incrementWater } from '../api';
 import './StatsTopCards.css';
 
 const WATER_MIN = 0;
-const WATER_MAX = 8;
+const WATER_TARGET_GLASSES = 8;
 
 const STREAK_TOOLTIP_TITLE = 'Streak freeze available!';
 const STREAK_TOOLTIP_BODY = 'Use on rest days to keep your streak';
 
-const getWaterStorageKey = (username) => `water_${username}`;
+const streakHelperText = (streak, longestStreak, freezeCount) => {
+  if (streak <= 0) {
+    return 'Log activity today to start your streak';
+  }
 
-const readStoredWater = (username) => {
-  const saved = localStorage.getItem(getWaterStorageKey(username));
-  if (saved === null) return 0;
-  const parsed = Number(saved);
-  if (Number.isNaN(parsed)) return 0;
-  return Math.min(WATER_MAX, Math.max(WATER_MIN, parsed));
+  const bestStreak = Number(longestStreak) || streak;
+  let freezeText = '';
+  if (freezeCount > 0) {
+    freezeText = ` ${freezeCount} freeze${freezeCount === 1 ? '' : 's'} available`;
+  }
+  return `You are doing an incredible job, mama! Best streak: ${bestStreak} days.${freezeText}`;
 };
 
-const streakHelperText = (streak) =>
-  streak > 0
-    ? 'You are doing an incredible job, mama!'
-    : 'Log activity today to start your streak';
-
-const StatsTopCards = ({ currentUser, streak = 0, restDays = 0 }) => {
+const StatsTopCards = ({ currentUser, currentStreak = 0, bestStreak = 0, restDays = 0, freezeCount = 0, onFreeze }) => {
   const [waterGlasses, setWaterGlasses] = useState(0);
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const tooltipRef = useRef(null);
 
   useEffect(() => {
-    setWaterGlasses(readStoredWater(currentUser));
-  }, [currentUser]);
+    const fetchWater = async () => {
+      try {
+        const summary = await getWaterToday();
+        setWaterGlasses(Number(summary.glasses) || 0);
+      } catch (error) {
+        console.error('Failed to load water summary', error);
+        setWaterGlasses(0);
+      }
+    };
 
-  const persistWater = useCallback(
-    (nextValue) => {
-      const clamped = Math.min(WATER_MAX, Math.max(WATER_MIN, nextValue));
-      setWaterGlasses(clamped);
-      localStorage.setItem(getWaterStorageKey(currentUser), String(clamped));
-    },
-    [currentUser],
-  );
+    fetchWater();
+  }, [currentUser]);
 
   useEffect(() => {
     if (!tooltipOpen) return undefined;
@@ -54,17 +55,34 @@ const StatsTopCards = ({ currentUser, streak = 0, restDays = 0 }) => {
     return () => document.removeEventListener('pointerdown', handlePointerDown);
   }, [tooltipOpen]);
 
-  const handleDecrement = () => persistWater(waterGlasses - 1);
-  const handleIncrement = () => persistWater(waterGlasses + 1);
+  const handleDecrement = useCallback(async () => {
+    try {
+      const summary = await decrementWater();
+      setWaterGlasses(Number(summary.glasses) || 0);
+    } catch (error) {
+      console.error('Failed to decrement water', error);
+    }
+  }, []);
+
+  const handleIncrement = useCallback(async () => {
+    try {
+      const summary = await incrementWater();
+      setWaterGlasses(Number(summary.glasses) || 0);
+    } catch (error) {
+      console.error('Failed to increment water', error);
+    }
+  }, []);
 
   const toggleTooltip = (event) => {
     event.stopPropagation();
     setTooltipOpen((open) => !open);
   };
 
-  const streakCount = Number(streak) || 0;
+  const streakCount = Number(currentStreak) || 0;
+  const bestStreakValue = Math.max(Number(bestStreak) || 0, streakCount);
   const restDayCount = Number(restDays) || 0;
   const streakUnit = streakCount === 1 ? 'day' : 'days';
+  const freezeAvailable = Number(freezeCount) > 0;
 
   return (
     <section className="stats-top-cards" aria-label="Daily statistics overview">
@@ -87,7 +105,11 @@ const StatsTopCards = ({ currentUser, streak = 0, restDays = 0 }) => {
           </p>
 
           <p className="stats-top-card__helper stats-top-card__helper--streak">
-            {streakHelperText(streakCount)}
+            {streakHelperText(streakCount, bestStreakValue, freezeCount)}
+          </p>
+
+          <p className="stats-top-card__helper stats-top-card__helper--streak" aria-live="polite">
+            Best: {bestStreakValue} {bestStreakValue === 1 ? 'day' : 'days'}
           </p>
         </div>
 
@@ -98,9 +120,21 @@ const StatsTopCards = ({ currentUser, streak = 0, restDays = 0 }) => {
             aria-label="Streak info"
             aria-expanded={tooltipOpen}
             onClick={toggleTooltip}
+            disabled={!freezeAvailable}
+            title={freezeAvailable ? 'Use streak freeze' : 'No streak freezes available'}
           >
             <Snowflake size={20} strokeWidth={2} aria-hidden="true" />
           </button>
+          {freezeAvailable && typeof onFreeze === 'function' ? (
+            <button
+              type="button"
+              className="stats-top-card__freeze-action"
+              onClick={onFreeze}
+              aria-label="Freeze streak for today"
+            >
+              Freeze day
+            </button>
+          ) : null}
           <div
             className={`stats-top-card__tooltip${tooltipOpen ? ' stats-top-card__tooltip--open' : ''}`}
             role="tooltip"
@@ -123,7 +157,7 @@ const StatsTopCards = ({ currentUser, streak = 0, restDays = 0 }) => {
           <p className="stats-top-card__value-row stats-top-card__value-row--water">
             <span className="stats-top-card__value-num stats-top-card__value-num--water">{waterGlasses}</span>
             <span className="stats-top-card__value-unit stats-top-card__value-unit--water">
-              / {WATER_MAX} glasses
+              / {WATER_TARGET_GLASSES} glasses
             </span>
           </p>
 
@@ -144,7 +178,7 @@ const StatsTopCards = ({ currentUser, streak = 0, restDays = 0 }) => {
             type="button"
             className="stats-top-card__control-btn"
             aria-label="Add one glass of water"
-            disabled={waterGlasses >= WATER_MAX}
+            disabled={waterGlasses >= WATER_TARGET_GLASSES}
             onClick={handleIncrement}
           >
             <Plus size={20} strokeWidth={2} aria-hidden="true" />
@@ -171,5 +205,14 @@ const StatsTopCards = ({ currentUser, streak = 0, restDays = 0 }) => {
   );
 };
 
+StatsTopCards.propTypes = {
+  currentUser: PropTypes.string,
+  currentStreak: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  bestStreak: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  restDays: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  freezeCount: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  onFreeze: PropTypes.func,
+};
+
 export default StatsTopCards;
-export { WATER_MIN, WATER_MAX, readStoredWater, getWaterStorageKey };
+export { WATER_MIN, WATER_TARGET_GLASSES };

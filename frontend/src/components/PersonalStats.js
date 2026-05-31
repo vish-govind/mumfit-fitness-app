@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import PropTypes from 'prop-types';
+import { updateProfile } from '../api';
 import './PersonalStats.css';
 
 const FireIcon = ({ isInactive }) => (
@@ -27,9 +29,21 @@ const CloseIcon = () => (
   </svg>
 );
 
-const PersonalStats = ({ age, weight, height, streak, onEditStat }) => {
+const STAT_RANGES = {
+  age: { min: 1, max: 120, step: 1, message: 'Enter an age between 1 and 120 years.' },
+  weight: { min: 1, max: 500, step: 0.1, message: 'Enter a weight between 1 and 500 kg.' },
+  height: { min: 30, max: 300, step: 0.1, message: 'Enter a height between 30 and 300 cm.' },
+};
+
+const normalizeStatNumber = (value) => {
+  const parsed = Number(String(value).trim());
+  return Number.isFinite(parsed) ? parsed : null;
+};
+
+const PersonalStats = ({ age, weight, height, streak, bestStreak, onEditStat }) => {
   const [editingStat, setEditingStat] = useState(null);
   const [editValue, setEditValue] = useState('');
+  const [validationError, setValidationError] = useState('');
   const streakCount = Number(streak) || 0;
 
   const formatValue = (val, suffix) => {
@@ -43,21 +57,51 @@ const PersonalStats = ({ age, weight, height, streak, onEditStat }) => {
     { key: 'height', label: 'HEIGHT (cm)', value: formatValue(height, 'cm'), raw: height, editable: true },
   ];
 
-  const handlePencilClick = (e, stat) => {
-    e.stopPropagation();
-    if (!stat.editable) return;
+  const handleCardClick = (stat) => {
+    if (!stat.editable || editingStat === stat.key) return;
     setEditingStat(stat.key);
     setEditValue(stat.raw || '');
+    setValidationError('');
   };
 
-  const handleSave = (key) => {
-    if (onEditStat) {
-      onEditStat(key, editValue);
+  const validateStatValue = (key, value) => {
+    const range = STAT_RANGES[key];
+    const numericValue = normalizeStatNumber(value);
+
+    if (!range) return '';
+    if (numericValue === null) return range.message;
+    if (numericValue < range.min || numericValue > range.max) return range.message;
+    if (key === 'age' && !Number.isInteger(numericValue)) return 'Age must be a whole number.';
+
+    return '';
+  };
+
+  const handleSave = async (key) => {
+    const error = validateStatValue(key, editValue);
+    if (error) {
+      setValidationError(error);
+      return;
     }
-    setEditingStat(null);
+
+    const numericValue = normalizeStatNumber(editValue);
+    
+    // Call backend API to persist the change
+    try {
+      await updateProfile({ [key]: numericValue });
+      if (onEditStat) {
+        onEditStat(key, key === 'age' ? Math.round(numericValue) : numericValue);
+      }
+      setValidationError('');
+      setEditingStat(null);
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.error(`Failed to save ${key}:`, err);
+      setValidationError('Failed to save. Please try again.');
+    }
   };
 
   const handleCancel = () => {
+    setValidationError('');
     setEditingStat(null);
   };
 
@@ -69,48 +113,52 @@ const PersonalStats = ({ age, weight, height, streak, onEditStat }) => {
   return (
     <div className="personal-stats">
       {stats.map((stat) => (
-        <div
-          className={`stat-card ${stat.editable ? 'stat-card-editable' : ''} ${editingStat === stat.key ? 'stat-card-editing' : ''}`}
-          key={stat.key}
-        >
-          <span className="stat-label">{stat.label}</span>
-          {editingStat === stat.key ? (
+        editingStat === stat.key ? (
+          <div
+            className={`stat-card ${stat.editable ? 'stat-card-editable' : ''} ${editingStat === stat.key ? 'stat-card-editing' : ''}`}
+            key={stat.key}
+          >
+            <span className="stat-label">{stat.label}</span>
             <div className="stat-edit-row">
               <input
                 className="stat-edit-input"
-                type={stat.key === 'height' ? 'text' : 'number'}
+                type="number"
+                min={STAT_RANGES[stat.key].min}
+                max={STAT_RANGES[stat.key].max}
+                step={STAT_RANGES[stat.key].step}
                 value={editValue}
                 onChange={(e) => setEditValue(e.target.value)}
                 onKeyDown={(e) => handleKeyDown(e, stat.key)}
                 autoFocus
               />
-              <button className="stat-action-btn stat-save-btn" onClick={() => handleSave(stat.key)}>
+              <button type="button" className="stat-action-btn stat-save-btn" onClick={() => handleSave(stat.key)}>
                 <CheckIcon />
               </button>
-              <button className="stat-action-btn stat-cancel-btn" onClick={handleCancel}>
+              <button type="button" className="stat-action-btn stat-cancel-btn" onClick={handleCancel}>
                 <CloseIcon />
               </button>
             </div>
-          ) : (
-            <>
-              {stat.value !== null ? (
-                <span className="stat-value">
-                  {stat.icon && <span className="stat-icon">{stat.icon}</span>}
-                  {stat.value}
-                </span>
-              ) : (
-                <span className="stat-value-empty" onClick={(e) => handlePencilClick(e, stat)}>
-                  Set
-                </span>
-              )}
-              {stat.editable && stat.value !== null && (
-                <button className="pencil-btn" onClick={(e) => handlePencilClick(e, stat)}>
-                  <PencilIcon />
-                </button>
-              )}
-            </>
-          )}
-        </div>
+            {validationError && <div className="stat-error-msg">{validationError}</div>}
+          </div>
+        ) : (
+          <button
+            type="button"
+            className={`stat-card stat-card-button ${stat.editable ? 'stat-card-editable' : ''}`}
+            key={stat.key}
+            onClick={() => handleCardClick(stat)}
+            aria-label={`Edit ${stat.label.toLowerCase()}`}
+          >
+            <span className="stat-label">{stat.label}</span>
+            {stat.value === null ? (
+              <span className="stat-value-empty">Set</span>
+            ) : (
+              <span className="stat-value">
+                {stat.value}
+              </span>
+            )}
+            {stat.editable && <span className="pencil-btn" aria-hidden="true"><PencilIcon /></span>}
+          </button>
+        )
       ))}
 
       {/* Dedicated Streak Card */}
@@ -124,7 +172,7 @@ const PersonalStats = ({ age, weight, height, streak, onEditStat }) => {
           {streakCount}
         </span>
         <span className="streak-tooltip">
-          {streakCount > 0 ? `${streakCount} Days Active!` : 'Start today to build your streak!'}
+          {streakCount > 0 ? `Best: ${Number(bestStreak) || streakCount} days` : 'Start today to build your streak!'}
         </span>
       </div>
     </div>
@@ -132,3 +180,16 @@ const PersonalStats = ({ age, weight, height, streak, onEditStat }) => {
 };
 
 export default PersonalStats;
+
+FireIcon.propTypes = {
+  isInactive: PropTypes.bool,
+};
+
+PersonalStats.propTypes = {
+  age: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+  weight: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+  height: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+  streak: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+  bestStreak: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+  onEditStat: PropTypes.func,
+};

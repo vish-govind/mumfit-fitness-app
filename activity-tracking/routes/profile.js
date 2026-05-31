@@ -1,132 +1,98 @@
 const express = require('express');
 const router = express.Router();
-const dns = require('dns').promises;
-const User = require('../models/user.model');
 const authMiddleware = require('../middleware/authMiddleware');
+const userProfileService = require('../services/userProfileService');
+const profileValidationService = require('../services/profileValidationService');
+const { sendError, asyncHandler } = require('../utils/errorHandler');
 
-const DISPOSABLE_DOMAINS = new Set([
-  'mailinator.com', 'guerrillamail.com', 'trashmail.com', 'tempmail.com',
-  'throwam.com', 'yopmail.com', 'sharklasers.com', 'guerrillamailblock.com',
-  'grr.la', 'guerrillamail.info', 'guerrillamail.biz', 'guerrillamail.de',
-  'guerrillamail.net', 'guerrillamail.org', 'spam4.me', 'dispostable.com',
-  'maildrop.cc', 'mailnull.com', 'spamgourmet.com', 'trashmail.at',
-  'trashmail.io', 'trashmail.me', 'discard.email', 'fakeinbox.com',
-  'mailnesia.com', 'spamgourmet.net', 'spamgourmet.org', 'mytrashmail.com',
-  'throwam.com', 'temp-mail.org', 'tempinbox.com', 'mailtemp.net',
-]);
-
-async function validateEmailDomain(email) {
-  const domain = email.split('@')[1];
-  if (!domain) return { valid: false, reason: 'Invalid email format.' };
-
-  if (DISPOSABLE_DOMAINS.has(domain.toLowerCase())) {
-    return { valid: false, reason: 'Disposable email addresses are not allowed.' };
-  }
-
-  try {
-    const records = await dns.resolveMx(domain);
-    if (!records || records.length === 0) {
-      return { valid: false, reason: `The domain "${domain}" cannot receive email. Please use a valid email address.` };
-    }
-  } catch {
-    return { valid: false, reason: `The domain "${domain}" does not appear to be valid. Please check your email address.` };
-  }
-
-  return { valid: true };
-}
-
-// Apply auth middleware to all profile routes
 router.use(authMiddleware);
 
-async function findProfileForAuthenticatedUser(req) {
-  let user = await User.findOne({ authUserId: req.user.userId });
-
-  if (!user && req.user.username) {
-    user = await User.findOne({ username: req.user.username });
-  }
-
-  if (!user) {
-    user = await User.create({
-      authUserId: req.user.userId,
-      username: req.user.username || req.user.userId,
-      firstName: '',
-      lastName: '',
-      email: '',
-      bio: ''
-    });
-  } else if (!user.authUserId) {
-    user.authUserId = req.user.userId;
-    if (!user.username && req.user.username) {
-      user.username = req.user.username;
-    }
-    await user.save();
-  }
-
-  return user;
+/**
+ * Returns the current authenticated user's profile.
+ *
+ * @param {import('express').Request} req - Express request object.
+ * @param {import('express').Response} res - Express response object.
+ * @returns {Promise<void>}
+ */
+async function getCurrentProfile(req, res) {
+  const profile = await userProfileService.getProfile({
+    userId: req.user.userId,
+    username: req.user.username,
+  });
+  res.json(profile);
 }
 
-// GET /profile - Get current authenticated user's profile
-router.get('/', async (req, res) => {
+/**
+ * Updates the current authenticated user's profile after validation.
+ *
+ * @param {import('express').Request} req - Express request object.
+ * @param {import('express').Response} res - Express response object.
+ * @returns {Promise<void>}
+ */
+async function updateCurrentProfile(req, res) {
   try {
-    const user = await findProfileForAuthenticatedUser(req);
-    res.json(user);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
+    const existingProfile = await userProfileService.getProfile({
+      userId: req.user.userId,
+      username: req.user.username,
+    });
+    const normalizedPayload = profileValidationService.normalizeProfilePayload(req.body);
+    const validationError = profileValidationService.validateProfilePayload({
+      ...existingProfile,
+      ...normalizedPayload,
+    });
 
-// POST /profile - Update current authenticated user's profile
-router.post('/', async (req, res) => {
-  try {
-    const email = (req.body.email ?? '').trim();
-    if (email) {
-      const { valid, reason } = await validateEmailDomain(email);
-      if (!valid) return res.status(422).json({ message: reason });
+    if (validationError) {
+      return res.status(400).json(validationError);
     }
 
-    const updatedUser = await User.findOneAndUpdate(
-      { $or: [{ authUserId: req.user.userId }, { username: req.user.username }] },
+    const updatedProfile = await userProfileService.updateProfile(
       {
-        $set: {
-          authUserId: req.user.userId,
-          username: req.user.username || req.user.userId,
-          firstName: req.body.firstName ?? '',
-          lastName: req.body.lastName ?? '',
-          email: email,
-          bio: req.body.bio ?? ''
-        }
+        userId: req.user.userId,
+        username: req.user.username,
       },
-      { new: true, upsert: true, runValidators: true }
-    );
-    res.json(updatedUser);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// Keep legacy route for backwards compatibility
-router.get('/:userId', async (req, res) => {
-  try {
-    const user = await User.findById(req.params.userId);
-    if (!user) return res.status(404).json({ error: 'User not found' });
-    res.json(user);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-router.post('/:userId', async (req, res) => {
-  try {
-    const updatedUser = await User.findByIdAndUpdate(
-      req.params.userId,
       req.body,
-      { new: true }
     );
-    if (!updatedUser) return res.status(404).json({ error: 'User not found' });
-    res.json(updatedUser);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
+
+    return res.json(updatedProfile);
+  } catch (error) {
+    if (error?.code === 11000) {
+      return sendError(res, 'A profile with this username or account already exists.', 409);
+    }
+
+    if (error?.field) {
+      return res.status(error.status || 400).json({ field: error.field, message: error.message });
+    }
+
+    return sendError(res, error.message, error.status || 500);
   }
-});
+}
+
+/**
+ * Returns the profile for a specific legacy user identifier.
+ *
+ * @param {import('express').Request} req - Express request object.
+ * @param {import('express').Response} res - Express response object.
+ * @returns {Promise<void>}
+ */
+async function getLegacyProfile(req, res) {
+  return getCurrentProfile(req, res);
+}
+
+/**
+ * Updates a legacy profile by identifier.
+ *
+ * @param {import('express').Request} req - Express request object.
+ * @param {import('express').Response} res - Express response object.
+ * @returns {Promise<void>}
+ */
+async function updateLegacyProfile(req, res) {
+  return updateCurrentProfile(req, res);
+}
+
+router.get('/', asyncHandler(getCurrentProfile));
+router.post('/', asyncHandler(updateCurrentProfile));
+router.put('/update', asyncHandler(updateCurrentProfile));
+router.get('/:userId', asyncHandler(getLegacyProfile));
+router.post('/:userId', asyncHandler(updateLegacyProfile));
 
 module.exports = router;

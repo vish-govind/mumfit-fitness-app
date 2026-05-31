@@ -5,14 +5,16 @@ import ProfileHeader from './ProfileHeader';
 import GenderSection from './GenderSelection';
 import WomensHealthSection from './WomensHealthSection';
 import ActivityLevelSelector from './ActivityLevelSelector';
-
-const getStorageKey = (username) => `stats_${username}`;
+import PropTypes from 'prop-types';
+import { getProfile } from '../api';
 
 const defaultStats = {
   age: null,
   weight: null,
   height: null,
   streak: 0,
+  currentStreak: 0,
+  bestStreak: 0,
   gender: '',
   isPregnant: false,
   isBreastfeeding: false,
@@ -20,14 +22,28 @@ const defaultStats = {
 };
 
 const Profile = ({ currentUser }) => {
-  const [stats, setStats] = useState(() => {
-    const saved = localStorage.getItem(getStorageKey(currentUser));
-    return saved ? JSON.parse(saved) : defaultStats;
-  });
+  const [stats, setStats] = useState(defaultStats);
 
   useEffect(() => {
-    localStorage.setItem(getStorageKey(currentUser), JSON.stringify(stats));
-  }, [stats, currentUser]);
+    const fetchProfile = async () => {
+      try {
+        const profile = await getProfile();
+        setStats((prev) => ({
+          ...prev,
+          age: profile.age ?? null,
+          weight: profile.weight ?? null,
+          height: profile.height ?? null,
+          currentStreak: Number(profile.currentStreak) || 0,
+          bestStreak: Number(profile.bestStreak) || 0,
+          streak: Number(profile.currentStreak) || 0,
+        }));
+      } catch (error) {
+        console.error('Failed to load profile', error);
+      }
+    };
+
+    fetchProfile();
+  }, [currentUser]);
 
   const handleEditStat = (key, value) => {
     setStats(prev => ({
@@ -45,7 +61,8 @@ const Profile = ({ currentUser }) => {
         age={stats.age}
         weight={stats.weight}
         height={stats.height}
-        streak={stats.streak}
+        streak={stats.currentStreak ?? stats.streak}
+        bestStreak={stats.bestStreak}
         onEditStat={handleEditStat}
       />
 
@@ -85,6 +102,10 @@ const Profile = ({ currentUser }) => {
 
     </div>
   );
+};
+
+Profile.propTypes = {
+  currentUser: PropTypes.string,
 };
 
 export default Profile;
