@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const authMiddleware = require('../middleware/authMiddleware');
 const userProfileService = require('../services/userProfileService');
-const profileValidationService = require('../services/profileValidationService');
 const { sendError, asyncHandler } = require('../utils/errorHandler');
 
 router.use(authMiddleware);
@@ -31,20 +30,8 @@ async function getCurrentProfile(req, res) {
  */
 async function updateCurrentProfile(req, res) {
   try {
-    const existingProfile = await userProfileService.getProfile({
-      userId: req.user.userId,
-      username: req.user.username,
-    });
-    const normalizedPayload = profileValidationService.normalizeProfilePayload(req.body);
-    const validationError = profileValidationService.validateProfilePayload({
-      ...existingProfile,
-      ...normalizedPayload,
-    });
-
-    if (validationError) {
-      return res.status(400).json(validationError);
-    }
-
+    // Validation lives in userProfileService.updateProfile (single source of
+    // truth); it validates only the submitted fields so partial updates work.
     const updatedProfile = await userProfileService.updateProfile(
       {
         userId: req.user.userId,

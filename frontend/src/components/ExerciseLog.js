@@ -1,48 +1,28 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import axios from 'axios';
 import moment from 'moment';
 import PropTypes from 'prop-types';
 import { Button, Modal } from 'react-bootstrap';
 import {
-  Activity,
   Check,
   ChevronLeft,
   ChevronRight,
   ClipboardList,
-  Dumbbell,
-  Flower2,
-  Footprints,
-  HeartPulse,
   Pencil,
-  PersonStanding,
   StickyNote,
   Trash2,
   X,
 } from 'lucide-react';
-import { getServiceUrl } from '../utils/getServiceUrl';
-import { getStatisticsDayActivities, getStatisticsWeekSummary } from '../api';
+import { getActivityIcon, getActivityLabel } from './activities';
+import {
+  deleteExercise,
+  getStatisticsDayActivities,
+  getStatisticsWeekSummary,
+  updateExercise,
+} from '../api';
 import { getIntensityClass } from '../constants/exerciseIntensity';
 import './ExerciseLog.css';
 
 const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-const ACTIVITY_LABELS = {
-  walking: 'Walking',
-  mat_pilates: 'Mat Pilates',
-  pelvic_floor: 'Pelvic Floor',
-  stretching: 'Stretching',
-  yoga: 'Yoga',
-  other: 'Other',
-};
-
-const ACTIVITY_ICON = {
-  walking: Footprints,
-  mat_pilates: Dumbbell,
-  pelvic_floor: HeartPulse,
-  stretching: PersonStanding,
-  yoga: Flower2,
-  other: Activity,
-};
 
 const MOOD_NOTES = {
   energized: 'Felt energized!',
@@ -50,16 +30,6 @@ const MOOD_NOTES = {
   tired: 'A gentle session',
   pushing: 'Pushed through!',
 };
-
-const getActivityTrackingUrl = (path) => {
-  const base = getServiceUrl(5300, process.env.REACT_APP_API_URL);
-  return `${base}${path}`;
-};
-
-const getActivityLabel = (exerciseType) =>
-  ACTIVITY_LABELS[exerciseType] || exerciseType || 'Activity';
-
-const getActivityIcon = (exerciseType) => ACTIVITY_ICON[exerciseType] || Activity;
 
 const derivePill = (exercise) => {
   if (exercise.withBaby) return 'Baby came along!';
@@ -151,10 +121,15 @@ const renderSelectedDayDetail = ({
           const isEditing = editingId === exercise._id || editingId === exercise.id;
           const pill = derivePill(exercise);
           const noteText = exercise.notes || exercise.description || '';
-          const hasNote = Boolean(noteText?.trim());
+          const trimmedDescription = (noteText || '').trim();
           const noteKey = exercise._id || exercise.id;
           const isNoteOpen = expandedNotes.has(noteKey);
           const activityLabel = getActivityLabel(activityType);
+          const usesDescriptionAsTitle =
+            activityType === 'other' && Boolean(trimmedDescription);
+          const itemTitle = usesDescriptionAsTitle ? trimmedDescription : activityLabel;
+          const itemSubtitle = usesDescriptionAsTitle ? 'Other' : null;
+          const hasNote = Boolean(trimmedDescription) && !usesDescriptionAsTitle;
 
           return (
             <li key={noteKey || `${activityLabel}-${exercise.duration}`} className="exercise-item">
@@ -164,7 +139,10 @@ const renderSelectedDayDetail = ({
                 </span>
 
                 <div className="exercise-item__body">
-                  <p className="exercise-item__title">{activityLabel}</p>
+                  <p className="exercise-item__title">{itemTitle}</p>
+                  {itemSubtitle && !isEditing && (
+                    <p className="exercise-item__subtitle">{itemSubtitle}</p>
+                  )}
                   {isEditing ? (
                     <input
                       type="text"
@@ -225,7 +203,7 @@ const renderSelectedDayDetail = ({
                           className={`exercise-item__action${isNoteOpen ? ' exercise-item__action--active' : ''}`}
                           onClick={() => toggleNote(noteKey)}
                           aria-expanded={isNoteOpen}
-                          aria-label={`${isNoteOpen ? 'Hide' : 'Show'} note for ${activityLabel}`}
+                          aria-label={`${isNoteOpen ? 'Hide' : 'Show'} note for ${itemTitle}`}
                         >
                           <StickyNote size={16} strokeWidth={2} />
                         </button>
@@ -234,7 +212,7 @@ const renderSelectedDayDetail = ({
                         type="button"
                         className="exercise-item__action"
                         onClick={() => startEdit({ ...exercise, _id: noteKey, exerciseType: activityType, description: noteText })}
-                        aria-label={`Edit ${activityLabel}`}
+                        aria-label={`Edit ${itemTitle}`}
                       >
                         <Pencil size={16} strokeWidth={2} />
                       </button>
@@ -242,7 +220,7 @@ const renderSelectedDayDetail = ({
                         type="button"
                         className="exercise-item__action exercise-item__action--danger"
                         onClick={() => requestDelete({ ...exercise, _id: noteKey, exerciseType: activityType, description: noteText })}
-                        aria-label={`Delete ${activityLabel}`}
+                        aria-label={`Delete ${itemTitle}`}
                       >
                         <Trash2 size={16} strokeWidth={2} />
                       </button>
@@ -439,10 +417,7 @@ const ExerciseLog = ({ exercises = [], currentUser, onChanged }) => {
         mood: exercise.mood,
         withBaby: exercise.withBaby,
       };
-      await axios.put(
-        getActivityTrackingUrl(`/exercises/update/${exercise._id}`),
-        payload,
-      );
+      await updateExercise(exercise._id, payload);
       setEditingId(null);
       if (onChanged) onChanged();
     } catch (error) {
@@ -469,7 +444,7 @@ const ExerciseLog = ({ exercises = [], currentUser, onChanged }) => {
     setIsDeleting(true);
     setErrorMessage('');
     try {
-      await axios.delete(getActivityTrackingUrl(`/exercises/${pendingDelete._id}`));
+      await deleteExercise(pendingDelete._id);
       setPendingDelete(null);
       if (onChanged) onChanged();
     } catch (error) {

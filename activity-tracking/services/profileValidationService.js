@@ -32,6 +32,14 @@ class ProfileValidationService {
     const payload = profileData ?? {};
 
     for (const [field, validator] of Object.entries(this.validatorRegistry)) {
+      // Only validate fields actually present in the payload. The update route
+      // accepts partial updates (see normalizeProfilePayload), so editing a
+      // single field (e.g. age) must not fail on unrelated required fields
+      // (e.g. an email the user hasn't set yet).
+      if (!Object.hasOwn(payload, field)) {
+        continue;
+      }
+
       const errorMessage = validator(payload[field]);
       if (errorMessage) {
         return { field, message: errorMessage };

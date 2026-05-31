@@ -99,13 +99,33 @@ async function adjust(authContext = {}, adjustment = 0, date = new Date()) {
   }
 
   if (!current) {
-    const created = await Water.create({
-      authUserId: userId || undefined,
-      username: username || userId,
-      date: day,
-      glasses: nextGlasses,
-    });
-    return toWaterDto(created, day);
+    try {
+      const created = await Water.create({
+        authUserId: userId || undefined,
+        username: username || userId,
+        date: day,
+        glasses: nextGlasses,
+      });
+      return toWaterDto(created, day);
+    } catch (err) {
+      // A concurrent request (e.g. React StrictMode double-fire, double-click)
+      // may have created today's record first, tripping the unique
+      // { authUserId, date } index. Only handle that race; rethrow anything else.
+      if (err?.code !== 11000) {
+        throw err;
+      }
+      const existing = await Water.findOne(lookup).exec();
+      const reGlasses = Math.min(
+        WATER_GLASSES_MAX,
+        Math.max(WATER_GLASSES_MIN, Number(existing?.glasses || 0) + adjustment),
+      );
+      existing.authUserId = existing.authUserId || userId || undefined;
+      existing.username = existing.username || username || userId;
+      existing.date = day;
+      existing.glasses = reGlasses;
+      const saved = await existing.save();
+      return toWaterDto(saved, day);
+    }
   }
 
   current.authUserId = current.authUserId || userId || undefined;

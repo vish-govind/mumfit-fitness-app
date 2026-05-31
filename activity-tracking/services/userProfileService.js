@@ -107,10 +107,12 @@ async function getProfile(authContext = {}) {
 async function updateProfile(authContext = {}, profileDto = {}) {
   const user = await getOrCreateProfile(authContext);
   const normalizedPayload = profileValidationService.normalizeProfilePayload(profileDto);
-  const validationError = profileValidationService.validateProfilePayload({
-    ...toProfileDto(user),
-    ...normalizedPayload,
-  });
+  // Validate only the fields being changed, not a merge with the stored profile.
+  // Merging re-introduces unset required fields (email/name aren't collected at
+  // signup), which made every partial update — e.g. editing just age — fail with
+  // "Email is required". The full identity form still submits those fields, so
+  // they remain validated when actually provided.
+  const validationError = profileValidationService.validateProfilePayload(normalizedPayload);
 
   if (validationError) {
     const err = createError(validationError.message, 400);

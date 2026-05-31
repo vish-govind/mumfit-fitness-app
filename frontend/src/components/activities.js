@@ -1,54 +1,74 @@
-import walkingIcon from '../assets/activity-icons/walking.png';
-import matPilatesIcon from '../assets/activity-icons/mat-pilates.png';
-import pelvicFloorIcon from '../assets/activity-icons/pelvic-floor.png';
-import stretchingIcon from '../assets/activity-icons/stretching.png';
-import yogaIcon from '../assets/activity-icons/yoga.png';
-import otherIcon from '../assets/activity-icons/other.png';
+import {
+  Activity,
+  Dumbbell,
+  Flower2,
+  Footprints,
+  HeartPulse,
+  PersonStanding,
+} from 'lucide-react';
 
 /*
- * Central activity catalog — single source of truth for the Activity Grid.
+ * Central activity catalog — single source of truth for both the Log Activity
+ * grid (ActivityGrid) and the Statistics page (ExerciseLog).
  *
  * `id` is sent to the backend as `exerciseType` and must match the enum in
  * activity-tracking/models/exercise.model.js (lowercase / underscore).
  *
- * Icons are illustrated PNGs that already include their own circular background,
- * so the grid renders them directly without a coloured well.
+ * `Icon` is a lucide-react component so the same exercise type renders with the
+ * same visual identity everywhere. Icons inherit `currentColor`, so colour is
+ * controlled by CSS (theme tokens) and works in light and dark mode.
  */
 export const ACTIVITIES = [
   {
     id: 'walking',
     label: 'Walking',
     subtitle: 'Gentle stroll',
-    iconSrc: walkingIcon,
+    Icon: Footprints,
   },
   {
     id: 'mat_pilates',
     label: 'Mat Pilates',
     subtitle: 'Core work',
-    iconSrc: matPilatesIcon,
+    Icon: Dumbbell,
   },
   {
     id: 'pelvic_floor',
     label: 'Pelvic Floor',
     subtitle: 'Recovery',
-    iconSrc: pelvicFloorIcon,
+    Icon: HeartPulse,
   },
   {
     id: 'stretching',
     label: 'Stretching',
     subtitle: 'Flexibility',
-    iconSrc: stretchingIcon,
+    Icon: PersonStanding,
   },
   {
     id: 'yoga',
     label: 'Yoga',
     subtitle: 'Mind & body',
-    iconSrc: yogaIcon,
+    Icon: Flower2,
   },
   {
     id: 'other',
     label: 'Other',
     subtitle: 'Custom',
-    iconSrc: otherIcon,
+    Icon: Activity,
   },
 ];
+
+export const ACTIVITY_LABELS = ACTIVITIES.reduce((map, activity) => {
+  map[activity.id] = activity.label;
+  return map;
+}, {});
+
+export const ACTIVITY_ICON = ACTIVITIES.reduce((map, activity) => {
+  map[activity.id] = activity.Icon;
+  return map;
+}, {});
+
+export const getActivityLabel = (exerciseType) =>
+  ACTIVITY_LABELS[exerciseType] || exerciseType || 'Activity';
+
+export const getActivityIcon = (exerciseType) =>
+  ACTIVITY_ICON[exerciseType] || Activity;

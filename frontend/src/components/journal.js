@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import axios from 'axios';
 import { Button } from 'react-bootstrap';
 import moment from 'moment';
 import PropTypes from 'prop-types';
-import { getServiceUrl } from '../utils/getServiceUrl';
+import { getWeeklyExercises } from '../api';
 import './journal.css';
 
 const DEMO_EXERCISES = [
@@ -25,13 +24,13 @@ const Journal = ({ currentUser }) => {
     }
 
     try {
-      const baseUrl = getServiceUrl(5300, process.env.REACT_APP_API_URL);
-      // Authenticated request: no username query param needed, token provides context
-      const url = `${baseUrl}/exercises/weekly?start=${moment(startDate).format('YYYY-MM-DD')}&end=${moment(endDate).format('YYYY-MM-DD')}`;
-      const response = await axios.get(url);
+      const response = await getWeeklyExercises(
+        moment(startDate).format('YYYY-MM-DD'),
+        moment(endDate).format('YYYY-MM-DD'),
+      );
 
-      if (response.data.stats && Array.isArray(response.data.stats)) {
-        setExercises(response.data.stats);
+      if (response.stats && Array.isArray(response.stats)) {
+        setExercises(response.stats);
       } else {
         setExercises([]);
       }

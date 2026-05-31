@@ -20,6 +20,7 @@ const INITIAL_STATE = {
   withBaby: false,
   mood: null,
   notes: '',
+  otherActivity: '',
   date: new Date(),
 };
 
@@ -40,13 +41,20 @@ const TrackExercise = ({ currentUser }) => {
     setMessage('');
     setError('');
 
+    // For "Other" activities the inline name becomes the description so the
+    // user-named activity surfaces in the Exercise Log; otherwise use notes.
+    const description =
+      state.exerciseType === 'other' && state.otherActivity.trim()
+        ? state.otherActivity.trim()
+        : state.notes;
+
     const dataToSubmit = {
       // username is derived server-side from authenticated context
       exerciseType: state.exerciseType,
       duration: state.duration,
       withBaby: state.withBaby,
       mood: state.mood ?? '',
-      description: state.notes,
+      description,
       date: state.date,
     };
 
@@ -83,6 +91,10 @@ const TrackExercise = ({ currentUser }) => {
         <ActivityGrid
           selectedId={state.exerciseType}
           onSelect={(id) => setState({ ...state, exerciseType: id })}
+          otherActivity={state.otherActivity}
+          onOtherActivityChange={(otherActivity) =>
+            setState({ ...state, otherActivity })
+          }
         />
         <DurationSelector
           value={state.duration}

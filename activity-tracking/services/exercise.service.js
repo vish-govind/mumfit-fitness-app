@@ -1,5 +1,5 @@
 const Exercise = require('../models/exercise.model');
-const { startOfDay, endOfDay, parseDateOrNow } = require('../utils/dateUtils');
+const { startOfDay, endOfDay, parseDateOrNow, toDayKey, MS_PER_DAY } = require('../utils/dateUtils');
 const { ACTIVITY_TYPES, MOOD_TYPES, MAX_DURATION_MIN, MAX_NOTES_LENGTH } = require('../constants/healthConstants');
 const streakCalculatorService = require('./streakCalculatorService');
 
@@ -476,27 +476,26 @@ async function getWeekSummary(userContext, weekStart) {
   }
 
   const startDate = startOfDay(parseDateOrNow(weekStart));
-  const endDate = endOfDay(startDate.clone().add(6, 'days'));
+  const endDate = endOfDay(new Date(startDate.getTime() + 6 * MS_PER_DAY));
 
   const exercises = await Exercise.find({
     ...userQuery,
     date: {
-      $gte: startDate.toDate(),
-      $lte: endDate.toDate(),
+      $gte: startDate,
+      $lte: endDate,
     },
   }).exec();
 
   // Build map of date -> { totalMinutes, activityCount }
   const dailyMap = {};
   for (let i = 0; i < 7; i += 1) {
-    const dayDate = startDate.clone().add(i, 'days');
-    const dayKey = dayDate.format('YYYY-MM-DD');
+    const dayKey = toDayKey(new Date(startDate.getTime() + i * MS_PER_DAY));
     dailyMap[dayKey] = { totalMinutes: 0, activityCount: 0 };
   }
 
-  // Aggregate exercises by day
+  // Aggregate exercises by day (UTC day keys, matching dailyMap above)
   exercises.forEach((exercise) => {
-    const dayKey = new Date(exercise.date).toLocaleDateString('en-CA'); // YYYY-MM-DD
+    const dayKey = toDayKey(exercise.date);
     if (dailyMap[dayKey]) {
       dailyMap[dayKey].totalMinutes += Number(exercise.duration) || 0;
       dailyMap[dayKey].activityCount += 1;

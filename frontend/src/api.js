@@ -111,6 +111,20 @@ export const freezeStreak = async () => {
 
 export const getCurrentProfile = getProfile;
 
+export const updateExercise = (id, payload) =>
+    api.put(`/exercises/update/${id}`, payload);
+
+export const deleteExercise = (id) => api.delete(`/exercises/${id}`);
+
+export const getWeeklyExercises = async (start, end) => {
+    const response = await api.get('/exercises/weekly', {
+        params: { start, end },
+    });
+    return response.data;
+};
+
+export { api };
+
 export const getHealthRecommendations = async (healthData) => {
     try {
         const response = await healthApi.post(

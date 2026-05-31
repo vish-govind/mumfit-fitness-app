@@ -21,7 +21,9 @@ describe('WithBabyToggle', () => {
     render(<Harness />);
 
     expect(screen.getByText('With baby?')).toBeInTheDocument();
-    expect(screen.getByText('Extra credit for multitasking')).toBeInTheDocument();
+    expect(
+      screen.getByText('Looking after someone during this session')
+    ).toBeInTheDocument();
   });
 
   it('defaults to off (aria-checked="false") when value is false', () => {

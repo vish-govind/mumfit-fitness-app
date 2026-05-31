@@ -46,18 +46,26 @@ function log(level, message, meta = {}) {
 }
 
 // Middleware setup
+const isProduction = process.env.NODE_ENV === 'production';
+
 const allowedOrigins = new Set((
   process.env.CORS_ORIGINS
-  || 'http://localhost,http://localhost:80,http://localhost:3000,http://127.0.0.1,http://127.0.0.1:80,http://127.0.0.1:3000'
+  || 'http://localhost,http://localhost:80,http://localhost:3000,http://localhost:3001,http://127.0.0.1,http://127.0.0.1:80,http://127.0.0.1:3000,http://127.0.0.1:3001'
 )
   .split(',')
   .map((origin) => origin.trim())
   .filter(Boolean));
 
+// In development, Create-React-App may bump its port (3000 -> 3001 -> ...) when
+// another process holds the port, so allow any localhost / 127.0.0.1 origin when
+// not in production. Production stays restricted to the explicit allowlist.
+const isLocalhostOrigin = (origin) =>
+  /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.has(origin)) {
+      if (!origin || allowedOrigins.has(origin) || (!isProduction && isLocalhostOrigin(origin))) {
         callback(null, true);
         return;
       }

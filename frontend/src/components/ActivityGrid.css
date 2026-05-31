@@ -4,6 +4,7 @@
   --activity-card-ring: #E942A2;
   --activity-card-title: #31252A;
   --activity-card-subtitle: #6D5F65;
+  --activity-card-icon-bg: rgba(233, 67, 162, 0.1);
 }
 
 .activity-grid {
@@ -50,11 +51,15 @@
 }
 
 .activity-card__icon {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  object-fit: cover;
+  background: var(--activity-card-icon-bg);
+  color: var(--activity-card-ring);
   margin-bottom: 4px;
 }
 
@@ -79,6 +84,52 @@
   font-size: 15px;
   font-weight: 600;
   margin: 16px 4px 12px;
+}
+
+/* Inline "What did you do?" input revealed when "Other" is selected */
+.activity-grid__other {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: -8px 0 24px;
+  text-align: left;
+}
+
+.activity-grid__other-label {
+  color: var(--activity-card-title);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.activity-grid__other-input {
+  width: 100%;
+  padding: 12px 14px;
+  background-color: var(--activity-card-surface);
+  border: 2px solid var(--activity-card-border);
+  border-radius: 12px;
+  color: var(--activity-card-title);
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.15s ease;
+}
+
+.activity-grid__other-input::placeholder {
+  color: var(--activity-card-subtitle);
+}
+
+.activity-grid__other-input:focus-visible {
+  outline: none;
+  border-color: var(--activity-card-ring);
+}
+
+/* Dark mode — recolour the icon well and "Other" input via theme tokens */
+[data-theme='dark'] .activity-grid-wrap {
+  --activity-card-surface: var(--theme-surface-elevated);
+  --activity-card-border: var(--theme-border);
+  --activity-card-ring: var(--theme-accent-strong, #ee4da4);
+  --activity-card-title: var(--theme-text);
+  --activity-card-subtitle: var(--theme-muted);
+  --activity-card-icon-bg: rgba(238, 77, 164, 0.18);
 }
 
 /* Responsive — keep 3 columns on mobile, just shrink the cards */

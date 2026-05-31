@@ -7,12 +7,32 @@ import './StatsTopCards.css';
 const WATER_MIN = 0;
 const WATER_TARGET_GLASSES = 8;
 
-const STREAK_TOOLTIP_TITLE = 'Streak freeze available!';
-const STREAK_TOOLTIP_BODY = 'Use on rest days to keep your streak';
+/*
+ * User-facing copy for the Statistics top cards, kept in one place so tone and
+ * inclusivity reviews are one-stop (SCRUM-90). Language is neutral, affirming,
+ * and never frames rest or missed activity as failure.
+ */
+const COPY = {
+  streak: {
+    label: 'Current Streak',
+    active: "You're doing an incredible job, keep going!",
+    zero: 'When you\u2019re ready, every movement counts',
+    tooltipTitle: 'Streak freeze available!',
+    tooltipBody: 'Use on rest days to keep your streak',
+  },
+  water: {
+    label: 'Water Today',
+    helper: 'Every sip counts',
+  },
+  rest: {
+    label: 'Rest Days This Week',
+    helper: 'Rest is part of recovery',
+  },
+};
 
 const streakHelperText = (streak, longestStreak, freezeCount) => {
   if (streak <= 0) {
-    return 'Log activity today to start your streak';
+    return COPY.streak.zero;
   }
 
   const bestStreak = Number(longestStreak) || streak;
@@ -20,7 +40,7 @@ const streakHelperText = (streak, longestStreak, freezeCount) => {
   if (freezeCount > 0) {
     freezeText = ` ${freezeCount} freeze${freezeCount === 1 ? '' : 's'} available`;
   }
-  return `You are doing an incredible job, mama! Best streak: ${bestStreak} days.${freezeText}`;
+  return `${COPY.streak.active}\nBest streak: ${bestStreak} days.${freezeText}`;
 };
 
 const StatsTopCards = ({ currentUser, currentStreak = 0, bestStreak = 0, restDays = 0, freezeCount = 0, onFreeze }) => {
@@ -96,7 +116,7 @@ const StatsTopCards = ({ currentUser, currentStreak = 0, bestStreak = 0, restDay
             <span className="stats-top-card__icon-badge stats-top-card__icon-badge--streak" aria-hidden="true">
               <Flame size={16} strokeWidth={2} />
             </span>
-            <p className="stats-top-card__label stats-top-card__label--streak">Current Streak</p>
+            <p className="stats-top-card__label stats-top-card__label--streak">{COPY.streak.label}</p>
           </div>
 
           <p className="stats-top-card__value-row">
@@ -139,8 +159,8 @@ const StatsTopCards = ({ currentUser, currentStreak = 0, bestStreak = 0, restDay
             className={`stats-top-card__tooltip${tooltipOpen ? ' stats-top-card__tooltip--open' : ''}`}
             role="tooltip"
           >
-            <p className="stats-top-card__tooltip-title">{STREAK_TOOLTIP_TITLE}</p>
-            <p className="stats-top-card__tooltip-body">{STREAK_TOOLTIP_BODY}</p>
+            <p className="stats-top-card__tooltip-title">{COPY.streak.tooltipTitle}</p>
+            <p className="stats-top-card__tooltip-body">{COPY.streak.tooltipBody}</p>
           </div>
         </div>
       </article>
@@ -151,7 +171,7 @@ const StatsTopCards = ({ currentUser, currentStreak = 0, bestStreak = 0, restDay
             <span className="stats-top-card__icon-badge stats-top-card__icon-badge--water" aria-hidden="true">
               <Droplets size={20} strokeWidth={2} />
             </span>
-            <p className="stats-top-card__label stats-top-card__label--water">Water Today</p>
+            <p className="stats-top-card__label stats-top-card__label--water">{COPY.water.label}</p>
           </div>
 
           <p className="stats-top-card__value-row stats-top-card__value-row--water">
@@ -161,7 +181,7 @@ const StatsTopCards = ({ currentUser, currentStreak = 0, bestStreak = 0, restDay
             </span>
           </p>
 
-          <p className="stats-top-card__helper stats-top-card__helper--water">Keep it up, mama!</p>
+          <p className="stats-top-card__helper stats-top-card__helper--water">{COPY.water.helper}</p>
         </div>
 
         <div className="stats-top-card__water-controls">
@@ -192,8 +212,8 @@ const StatsTopCards = ({ currentUser, currentStreak = 0, bestStreak = 0, restDay
             <Clock size={16} strokeWidth={2} />
           </span>
           <div className="stats-top-card__body stats-top-card__body--rest">
-            <p className="stats-top-card__label stats-top-card__label--rest">Rest Days This Week</p>
-            <p className="stats-top-card__helper stats-top-card__helper--rest">Rest is part of recovery</p>
+            <p className="stats-top-card__label stats-top-card__label--rest">{COPY.rest.label}</p>
+            <p className="stats-top-card__helper stats-top-card__helper--rest">{COPY.rest.helper}</p>
           </div>
         </div>
         <p className="stats-top-card__rest-value">
