@@ -48,4 +48,4 @@ scrape_configs:
       - targets: ["localhost"]
         labels:
           job: health-service
-          __path__: ./health-service/logs/health-service.log
+          __path__: /var/log/health-service/health-service.log
