@@ -26,6 +26,31 @@ const userSchema = new mongoose.Schema({
     min: [1, 'Weight must be between 1 and 500 kg'],
     max: [500, 'Weight must be between 1 and 500 kg'],
   },
+  gender: {
+    type: String,
+    enum: ['MALE', 'FEMALE', 'NON_BINARY', 'PREFER_NOT_TO_SAY']
+  },
+
+  activityLevel: {
+    type: String,
+    enum: [
+      'SEDENTARY',
+      'LIGHTLY_ACTIVE',
+      'MODERATELY_ACTIVE',
+      'VERY_ACTIVE',
+      'SUPER_ACTIVE'
+    ]
+  },
+
+  pregnant: {
+    type: Boolean,
+    default: false
+  },
+
+  breastFeeding: {
+    type: Boolean,
+    default: false
+  },
   bio: String,
   current_streak: { type: Number, default: 0, alias: 'currentStreak' },
   best_streak: { type: Number, default: 0, alias: 'bestStreak' },

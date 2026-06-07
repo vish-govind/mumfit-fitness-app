@@ -64,6 +64,10 @@ function toProfileDto(user) {
     age: user.age ?? null,
     height: user.height ?? null,
     weight: user.weight ?? null,
+    gender: user.gender ?? null,
+    activityLevel: user.activityLevel ?? null,
+    pregnant: user.pregnant ?? false,
+    breastFeeding: user.breastFeeding ?? false,
     currentStreak: Number(user.current_streak ?? user.currentStreak ?? 0) || 0,
     bestStreak: Number(user.best_streak ?? user.bestStreak ?? 0) || 0,
   };

@@ -17,16 +17,21 @@ const genders = [
     icon: <FaVenus className="gender-icon female" />
   },
   {
-    label: 'NON-BINARY',
+    label: 'NON_BINARY',
     icon: <FaTransgender className="gender-icon nonbinary" />
   },
   {
-    label: 'PREFER NOT TO SAY',
+    label: 'PREFER_NOT_TO_SAY',
     icon: <FaUser className="gender-icon neutral" />
   },
 ];
 
 const GenderSection = ({ selectedGender, onSelectGender }) => {
+
+ const handleGenderClick = (gender) => {
+  onSelectGender(gender);
+};
+
   return (
     <div className="gender-card">
 
@@ -51,12 +56,14 @@ const GenderSection = ({ selectedGender, onSelectGender }) => {
             key={gender.label}
             className={`gender-option ${selectedGender === gender.label ? 'active' : ''
               }`}
-            onClick={() => onSelectGender(gender.label)}
+            onClick={() => handleGenderClick(gender.label)}
           >
 
             {gender.icon}
 
-            <span>{gender.label}</span>
+            <span>
+              {gender.label.replaceAll('_', ' ')}
+            </span>
 
           </div>
         ))}

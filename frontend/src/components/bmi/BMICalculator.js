@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import BMIGauge from './BMIGauge';
 import './bmi.css';
 import { getHealthRecommendations } from '../../api';
@@ -7,29 +7,48 @@ import { FiUser } from "react-icons/fi";
 import { FiShoppingBag } from "react-icons/fi";
 import bmiIcon from '../../img/BMI_Calculator.png';
 
-function BMICalculator({ bmiData, setBmiData }) {
+function BMICalculator({ bmiData, setBmiData, profile }) {
 
     // INPUT STATE
-    const age = 25;
-
     const [height, setHeight] = useState(165);
 
     const [weight, setWeight] = useState(62);
 
-    const [gender] = useState("FEMALE");
+    const age = profile?.age ?? 25;
 
-    const [activityLevel] = useState("MODERATELY_ACTIVE");
+    const gender =
+        profile?.gender ?? "PREFER_NOT_TO_SAY";
 
-    const [pregnant] = useState(false);
+    const activityLevel =
+        profile?.activityLevel ??
+        "MODERATELY_ACTIVE";
 
-    const [breastFeeding] = useState(false);
+    const pregnant =
+        profile?.pregnant ?? false;
+
+    const breastFeeding =
+        profile?.breastFeeding ?? false;
 
     const [heightError, setHeightError] = useState('');
 
     const [weightError, setWeightError] = useState('');
 
+ 
+
     // API CALL
-    const calculateBMI = async () => {
+    const calculateBMI = async (
+        currentHeight = height,
+        currentWeight = weight
+    ) => {
+
+           console.log(
+        'Sending request',
+        {
+            currentHeight,
+            currentWeight
+        }
+    );
+
 
         try {
 
@@ -37,8 +56,8 @@ function BMICalculator({ bmiData, setBmiData }) {
             setWeightError('');
 
             const data = await getHealthRecommendations({
-                height: Number(height),
-                weight: Number(weight),
+                height: Number(currentHeight),
+                weight: Number(currentWeight),
                 age: Number(age),
                 gender,
                 activityLevel,
@@ -74,6 +93,31 @@ function BMICalculator({ bmiData, setBmiData }) {
             }
         }
     };
+
+
+    useEffect(() => {
+
+        if (!profile) {
+            return;
+        }
+
+        setHeight(
+            profile.height ?? 165
+        );
+
+        setWeight(
+            profile.weight ?? 62
+        );
+
+        calculateBMI(
+            profile.height ?? 165,
+            profile.weight ?? 62
+        );
+
+    }, [profile]);
+
+
+
 
     // SUCCESS MESSAGE
     const getMessage = () => {
@@ -224,7 +268,7 @@ function BMICalculator({ bmiData, setBmiData }) {
                 {/* BUTTON */}
                 <button
                     className="bmi-btn"
-                    onClick={calculateBMI}
+                    onClick={() => calculateBMI(height, weight)}
                 >
 
                     <LuRefreshCcw className="btn-icon" />

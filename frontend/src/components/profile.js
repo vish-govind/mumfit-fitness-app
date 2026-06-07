@@ -6,7 +6,7 @@ import GenderSection from './GenderSelection';
 import WomensHealthSection from './WomensHealthSection';
 import ActivityLevelSelector from './ActivityLevelSelector';
 import PropTypes from 'prop-types';
-import { getProfile } from '../api';
+import { getProfile, updateProfile } from '../api';
 
 const defaultStats = {
   age: null,
@@ -18,69 +18,259 @@ const defaultStats = {
   gender: '',
   isPregnant: false,
   isBreastfeeding: false,
-  activityLevel: 'MODERATELY_ACTIVE',
+  activityLevel: '',
+};
+
+const defaultProfileInfo = {
+  firstName: '',
+  lastName: '',
+  email: '',
+  bio: '',
 };
 
 const Profile = ({ currentUser }) => {
-  const [stats, setStats] = useState(defaultStats);
+
+  const [stats, setStats] =
+    useState(defaultStats);
+
+  const [profileInfo, setProfileInfo] =
+    useState(defaultProfileInfo);
+
+  const [saveMessage, setSaveMessage] =
+    useState('');
 
   useEffect(() => {
+
     const fetchProfile = async () => {
+
       try {
-        const profile = await getProfile();
-        setStats((prev) => ({
+
+        const profile =
+          await getProfile();
+
+        setStats(prev => ({
           ...prev,
-          age: profile.age ?? null,
-          weight: profile.weight ?? null,
-          height: profile.height ?? null,
-          currentStreak: Number(profile.currentStreak) || 0,
-          bestStreak: Number(profile.bestStreak) || 0,
-          streak: Number(profile.currentStreak) || 0,
+
+          age:
+            profile.age ?? null,
+
+          weight:
+            profile.weight ?? null,
+
+          height:
+            profile.height ?? null,
+
+          gender:
+            profile.gender ?? '',
+
+          activityLevel:
+            profile.activityLevel ??
+            '',
+
+          isPregnant:
+            profile.pregnant ?? false,
+
+          isBreastfeeding:
+            profile.breastFeeding ?? false,
+
+          currentStreak:
+            Number(profile.currentStreak) || 0,
+
+          bestStreak:
+            Number(profile.bestStreak) || 0,
+
+          streak:
+            Number(profile.currentStreak) || 0,
         }));
+
+        console.log('Get Profile API response:', profile);
+
+        setProfileInfo({
+          ...defaultProfileInfo,
+
+          firstName:
+            profile.firstName ?? '',
+
+          lastName:
+            profile.lastName ?? '',
+
+          email:
+            profile.email ?? '',
+
+          bio:
+            profile.bio ?? '',
+        });
+
       } catch (error) {
-        console.error('Failed to load profile', error);
+
+        console.error(
+          'Failed to load profile',
+          error
+        );
+
       }
     };
 
     fetchProfile();
+
   }, [currentUser]);
 
-  const handleEditStat = (key, value) => {
+  const handleEditStat = (
+    key,
+    value
+  ) => {
+
+    if (
+      key === 'gender' &&
+      value !== 'FEMALE'
+    ) {
+
+      setStats(prev => ({
+        ...prev,
+        gender: value,
+        isPregnant: false,
+        isBreastfeeding: false,
+      }));
+
+      return;
+    }
+
     setStats(prev => ({
       ...prev,
       [key]: value,
     }));
   };
 
+  const handleSaveProfile =
+    async () => {
+
+      setSaveMessage('');
+
+      try {
+
+        const payload = {
+
+          age:
+            stats.age,
+
+          weight:
+            stats.weight,
+
+          height:
+            stats.height,
+
+          gender:
+            stats.gender,
+
+          activityLevel:
+            stats.activityLevel,
+
+          pregnant:
+            stats.isPregnant,
+
+          breastFeeding:
+            stats.isBreastfeeding,
+
+          firstName:
+            profileInfo.firstName,
+
+          lastName:
+            profileInfo.lastName,
+
+          email:
+            profileInfo.email,
+
+          bio:
+            profileInfo.bio,
+        };
+
+        console.log(
+          'PROFILE INFO:',
+          profileInfo
+        );
+
+        console.log(
+          'PAYLOAD:',
+          payload
+        );
+
+        await updateProfile(
+          payload
+        );
+
+        setSaveMessage(
+          'Profile saved successfully!'
+        );
+
+        setTimeout(() => {
+          setSaveMessage('');
+        }, 3000);
+
+      } catch (error) {
+
+        console.error(
+          'Failed to save profile',
+          error
+        );
+
+        setSaveMessage(
+          error.response?.data?.message ||
+          'Failed to save profile.'
+        );
+      }
+    };
+
+
   return (
+
     <div className="componentContainer profile-container">
 
-      <ProfileHeader currentUser={currentUser} />
+      <ProfileHeader
+        currentUser={currentUser}
+      />
 
       <PersonalStats
         age={stats.age}
         weight={stats.weight}
         height={stats.height}
-        streak={stats.currentStreak ?? stats.streak}
-        bestStreak={stats.bestStreak}
-        onEditStat={handleEditStat}
-      />
-
-      {/* Gender Section */}
-      <GenderSection
-        selectedGender={stats.gender}
-        onSelectGender={(gender) =>
-          handleEditStat('gender', gender)
+        streak={
+          stats.currentStreak ??
+          stats.streak
+        }
+        bestStreak={
+          stats.bestStreak
+        }
+        onEditStat={
+          handleEditStat
         }
       />
 
-      {/* Women's Health Section */}
+      <GenderSection
+        selectedGender={
+          stats.gender
+        }
+        onSelectGender={(gender) =>
+          handleEditStat(
+            'gender',
+            gender
+          )
+        }
+      />
+
       {stats.gender === 'FEMALE' && (
+
         <WomensHealthSection
-          isPregnant={stats.isPregnant}
-          isBreastfeeding={stats.isBreastfeeding}
+          isPregnant={
+            stats.isPregnant
+          }
+          isBreastfeeding={
+            stats.isBreastfeeding
+          }
           onTogglePregnant={() =>
-            handleEditStat('isPregnant', !stats.isPregnant)
+            handleEditStat(
+              'isPregnant',
+              !stats.isPregnant
+            )
           }
           onToggleBreastfeeding={() =>
             handleEditStat(
@@ -89,16 +279,46 @@ const Profile = ({ currentUser }) => {
             )
           }
         />
+
       )}
 
       <ActivityLevelSelector
-        selectedActivity={stats.activityLevel}
+        selectedActivity={
+          stats.activityLevel
+        }
         onSelectActivity={(activity) =>
-          handleEditStat('activityLevel', activity)
+          handleEditStat(
+            'activityLevel',
+            activity
+          )
         }
       />
 
-      <UpdateProfileForm currentUser={currentUser} />
+      <UpdateProfileForm
+        formData={profileInfo}
+        setFormData={
+          setProfileInfo
+        }
+      />
+
+      <div className="profile-save-wrapper">
+
+        <button
+          className="profile-save-btn"
+          onClick={
+            handleSaveProfile
+          }
+        >
+          Save Profile
+        </button>
+      </div>
+      {saveMessage && (
+        <p className="profile-save-message">
+          {saveMessage}
+        </p>
+      )}
+
+
 
     </div>
   );

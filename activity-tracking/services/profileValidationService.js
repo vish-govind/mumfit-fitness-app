@@ -12,13 +12,17 @@ const { FIELD_NAMES, FIELD_LABELS, LIMITS, MESSAGE_TEMPLATES } =
 class ProfileValidationService {
   constructor() {
     this.validatorRegistry = Object.freeze({
-      [FIELD_NAMES.EMAIL]: this.validateEmail.bind(this),
-      [FIELD_NAMES.FIRST_NAME]: this.validateFirstName.bind(this),
-      [FIELD_NAMES.LAST_NAME]: this.validateLastName.bind(this),
-      [FIELD_NAMES.BIO]: this.validateBio.bind(this),
       [FIELD_NAMES.AGE]: this.validateAge.bind(this),
       [FIELD_NAMES.HEIGHT]: this.validateHeight.bind(this),
       [FIELD_NAMES.WEIGHT]: this.validateWeight.bind(this),
+      [FIELD_NAMES.GENDER]: this.validateGender.bind(this),
+      [FIELD_NAMES.ACTIVITY_LEVEL]: this.validateActivityLevel.bind(this),
+
+      [FIELD_NAMES.FIRST_NAME]: this.validateFirstName.bind(this),
+      [FIELD_NAMES.LAST_NAME]: this.validateLastName.bind(this),
+      [FIELD_NAMES.EMAIL]: this.validateEmail.bind(this),
+
+      [FIELD_NAMES.BIO]: this.validateBio.bind(this),
     });
   }
 
@@ -85,6 +89,22 @@ class ProfileValidationService {
 
     if (Object.hasOwn(payload, FIELD_NAMES.WEIGHT)) {
       normalized.weight = normalizeOptionalNumber(payload.weight);
+    }
+
+    if (Object.hasOwn(payload, FIELD_NAMES.GENDER)) {
+      normalized.gender = payload.gender;
+    }
+
+    if (Object.hasOwn(payload, FIELD_NAMES.ACTIVITY_LEVEL)) {
+      normalized.activityLevel = payload.activityLevel;
+    }
+
+    if (Object.hasOwn(payload, FIELD_NAMES.PREGNANT)) {
+      normalized.pregnant = payload.pregnant;
+    }
+
+    if (Object.hasOwn(payload, FIELD_NAMES.BREAST_FEEDING)) {
+      normalized.breastFeeding = payload.breastFeeding;
     }
 
     return normalized;
@@ -184,7 +204,7 @@ class ProfileValidationService {
    */
   validateAge(value) {
     if (value === null || value === undefined || value === '') {
-      return null;
+      return this._requiredMessage(FIELD_LABELS.AGE);
     }
 
     const num = normalizeOptionalNumber(value);
@@ -207,7 +227,7 @@ class ProfileValidationService {
    */
   validateHeight(value) {
     if (value === null || value === undefined || value === '') {
-      return null;
+      return this._requiredMessage(FIELD_LABELS.HEIGHT);
     }
 
     const num = normalizeOptionalNumber(value);
@@ -230,7 +250,7 @@ class ProfileValidationService {
    */
   validateWeight(value) {
     if (value === null || value === undefined || value === '') {
-      return null;
+      return this._requiredMessage(FIELD_LABELS.WEIGHT);
     }
 
     const num = normalizeOptionalNumber(value);
@@ -240,6 +260,22 @@ class ProfileValidationService {
 
     if (!isNumberInRange(num, LIMITS.WEIGHT_MIN_KG, LIMITS.WEIGHT_MAX_KG)) {
       return MESSAGE_TEMPLATES.INVALID_WEIGHT_RANGE;
+    }
+
+    return null;
+  }
+
+  validateGender(value) {
+    if (!value) {
+      return this._requiredMessage(FIELD_LABELS.GENDER);
+    }
+
+    return null;
+  }
+
+  validateActivityLevel(value) {
+    if (!value) {
+      return this._requiredMessage(FIELD_LABELS.ACTIVITY_LEVEL);
     }
 
     return null;

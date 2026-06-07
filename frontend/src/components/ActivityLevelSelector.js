@@ -1,5 +1,4 @@
 import React, { useRef } from 'react';
-
 import {
   FaCouch,
   FaWalking,
@@ -9,7 +8,6 @@ import {
   FaChevronLeft,
   FaChevronRight,
 } from 'react-icons/fa';
-
 import './activityLevelSelector.css';
 
 const activityLevels = [
@@ -76,6 +74,15 @@ const ActivityLevelSelector = ({
     });
   };
 
+  const handleActivityClick = (activity) => {
+
+    if (activity === selectedActivity) {
+      return;
+    }
+
+    onSelectActivity(activity);
+  };
+
   const selectedLevel = activityLevels.find(
     (level) => level.key === selectedActivity
   );
@@ -129,7 +136,7 @@ const ActivityLevelSelector = ({
                 : ''
                 }`}
               onClick={() =>
-                onSelectActivity(activity.key)
+                handleActivityClick(activity.key)
               }
             >
 
