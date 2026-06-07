@@ -58,6 +58,8 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8083:8083"
+    volumes:
+      - ./health-service/logs:/logs
     networks:
       - app-network
 
@@ -124,6 +126,7 @@ services:
     container_name: promtail
     volumes:
       - ./monitoring/promtail/config.yml:/etc/promtail/config.yml:ro
+      - ./health-service/logs:/var/log/health-service:ro
       - promtail_positions:/tmp
       - /var/run/docker.sock:/var/run/docker.sock:ro
     command:
