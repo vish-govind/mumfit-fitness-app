@@ -368,3 +368,34 @@ input#duration {
 [data-theme='dark'] .pencil-btn:hover {
   background-color: #4a5677;
 }
+
+.profile-save-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+  padding-bottom: 24px;
+}
+
+.profile-save-btn {
+  background-color: #F54996;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 28px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.profile-save-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.profile-save-message {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+}

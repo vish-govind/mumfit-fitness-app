@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import BMIGauge from './BMIGauge';
 import './bmi.css';
 import { getHealthRecommendations } from '../../api';
@@ -7,29 +7,35 @@ import { FiUser } from "react-icons/fi";
 import { FiShoppingBag } from "react-icons/fi";
 import bmiIcon from '../../img/BMI_Calculator.png';
 
-function BMICalculator({ bmiData, setBmiData }) {
+function BMICalculator({ bmiData, setBmiData, profile }) {
 
     // INPUT STATE
-    const age = 25;
-
     const [height, setHeight] = useState(165);
-
     const [weight, setWeight] = useState(62);
 
-    const [gender] = useState("FEMALE");
-
-    const [activityLevel] = useState("MODERATELY_ACTIVE");
-
-    const [pregnant] = useState(false);
-
-    const [breastFeeding] = useState(false);
+    const age = profile?.age ?? 25;
+    const gender = profile?.gender ?? "PREFER_NOT_TO_SAY";
+    const activityLevel =
+        profile?.activityLevel ?? "MODERATELY_ACTIVE";
+    const pregnant = profile?.pregnant ?? false;
+    const breastFeeding = profile?.breastFeeding ?? false;
 
     const [heightError, setHeightError] = useState('');
-
     const [weightError, setWeightError] = useState('');
 
     // API CALL
-    const calculateBMI = async () => {
+    const calculateBMI = async (
+        currentHeight = height,
+        currentWeight = weight
+    ) => {
+
+        console.log(
+            'Sending request',
+            {
+                currentHeight,
+                currentWeight
+            }
+        );
 
         try {
 
@@ -37,8 +43,8 @@ function BMICalculator({ bmiData, setBmiData }) {
             setWeightError('');
 
             const data = await getHealthRecommendations({
-                height: Number(height),
-                weight: Number(weight),
+                height: Number(currentHeight),
+                weight: Number(currentWeight),
                 age: Number(age),
                 gender,
                 activityLevel,
@@ -65,15 +71,45 @@ function BMICalculator({ bmiData, setBmiData }) {
                 error.message ||
                 "Failed to fetch health recommendations";
 
-            if (errorMessage.toLowerCase().includes('height')) {
+            if (
+                errorMessage
+                    .toLowerCase()
+                    .includes('height')
+            ) {
                 setHeightError(errorMessage);
             }
 
-            if (errorMessage.toLowerCase().includes('weight')) {
+            if (
+                errorMessage
+                    .toLowerCase()
+                    .includes('weight')
+            ) {
                 setWeightError(errorMessage);
             }
         }
     };
+
+    useEffect(() => {
+
+        if (!profile) {
+            return;
+        }
+
+        setHeight(
+            profile.height ?? 165
+        );
+
+        setWeight(
+            profile.weight ?? 62
+        );
+
+        calculateBMI(
+            profile.height ?? 165,
+            profile.weight ?? 62
+        );
+
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [profile]);
 
     // SUCCESS MESSAGE
     const getMessage = () => {
@@ -148,7 +184,10 @@ function BMICalculator({ bmiData, setBmiData }) {
                 <div className="bmi-header">
 
                     <div className="bmi-icon">
-                        <img src={bmiIcon} alt="BMI Icon" />
+                        <img
+                            src={bmiIcon}
+                            alt="BMI Icon"
+                        />
                     </div>
 
                     <div>
@@ -224,7 +263,9 @@ function BMICalculator({ bmiData, setBmiData }) {
                 {/* BUTTON */}
                 <button
                     className="bmi-btn"
-                    onClick={calculateBMI}
+                    onClick={() =>
+                        calculateBMI(height, weight)
+                    }
                 >
 
                     <LuRefreshCcw className="btn-icon" />
@@ -242,8 +283,6 @@ function BMICalculator({ bmiData, setBmiData }) {
                 <BMIGauge bmi={bmiData.bmi} />
 
                 {/* MESSAGE */}
-
-
                 <div
                     className="bmi-message"
                     style={{

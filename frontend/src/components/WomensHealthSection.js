@@ -1,6 +1,5 @@
 import React from 'react';
 import './womensHealthSection.css';
-
 import {
   FaHeartbeat,
   FaBaby,
@@ -13,6 +12,15 @@ const WomensHealthSection = ({
   onTogglePregnant,
   onToggleBreastfeeding,
 }) => {
+
+  const handlePregnantToggle = () => {
+    onTogglePregnant();
+  };
+
+  const handleBreastfeedingToggle = () => {
+    onToggleBreastfeeding();
+  };
+
   return (
     <div className="women-health-card">
 
@@ -54,7 +62,7 @@ const WomensHealthSection = ({
           <input
             type="checkbox"
             checked={isPregnant}
-            onChange={onTogglePregnant}
+            onChange={handlePregnantToggle}
           />
           <span className="slider"></span>
         </label>
@@ -80,7 +88,7 @@ const WomensHealthSection = ({
           <input
             type="checkbox"
             checked={isBreastfeeding}
-            onChange={onToggleBreastfeeding}
+            onChange={handleBreastfeedingToggle}
           />
           <span className="slider"></span>
         </label>

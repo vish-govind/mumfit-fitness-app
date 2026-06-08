@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
-import { updateProfile } from '../api';
 import './PersonalStats.css';
 
 const FireIcon = ({ isInactive }) => (
@@ -76,28 +75,36 @@ const PersonalStats = ({ age, weight, height, streak, bestStreak, onEditStat }) 
     return '';
   };
 
-  const handleSave = async (key) => {
-    const error = validateStatValue(key, editValue);
+  const handleSave = (key) => {
+
+    const error =
+      validateStatValue(
+        key,
+        editValue
+      );
+
     if (error) {
       setValidationError(error);
       return;
     }
 
-    const numericValue = normalizeStatNumber(editValue);
-    
-    // Call backend API to persist the change
-    try {
-      await updateProfile({ [key]: numericValue });
-      if (onEditStat) {
-        onEditStat(key, key === 'age' ? Math.round(numericValue) : numericValue);
-      }
-      setValidationError('');
-      setEditingStat(null);
-    } catch (err) {
-      // eslint-disable-next-line no-console
-      console.error(`Failed to save ${key}:`, err);
-      setValidationError('Failed to save. Please try again.');
+    const numericValue =
+      normalizeStatNumber(
+        editValue
+      );
+
+    if (onEditStat) {
+
+      onEditStat(
+        key,
+        key === 'age'
+          ? Math.round(numericValue)
+          : numericValue
+      );
     }
+
+    setValidationError('');
+    setEditingStat(null);
   };
 
   const handleCancel = () => {
@@ -106,8 +113,14 @@ const PersonalStats = ({ age, weight, height, streak, bestStreak, onEditStat }) 
   };
 
   const handleKeyDown = (e, key) => {
-    if (e.key === 'Enter') handleSave(key);
-    if (e.key === 'Escape') handleCancel();
+
+    if (e.key === 'Enter') {
+      handleSave(key);
+    }
+
+    if (e.key === 'Escape') {
+      handleCancel();
+    }
   };
 
   return (

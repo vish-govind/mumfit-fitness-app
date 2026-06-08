@@ -13,6 +13,10 @@ const PROFILE_VALIDATION_CONSTANTS = Object.freeze({
     AGE: 'age',
     HEIGHT: 'height',
     WEIGHT: 'weight',
+    GENDER: 'gender',
+    ACTIVITY_LEVEL: 'activityLevel',
+    PREGNANT: 'pregnant',
+    BREAST_FEEDING: 'breastFeeding',
   }),
   FIELD_LABELS: Object.freeze({
     EMAIL: 'Email',
@@ -22,6 +26,8 @@ const PROFILE_VALIDATION_CONSTANTS = Object.freeze({
     AGE: 'Age',
     HEIGHT: 'Height',
     WEIGHT: 'Weight',
+    GENDER: 'Gender',
+    ACTIVITY_LEVEL: 'Activity level',
   }),
   LIMITS: Object.freeze({
     NAME_MIN_LENGTH: 2,

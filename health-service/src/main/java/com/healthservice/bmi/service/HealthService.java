@@ -35,7 +35,6 @@ public class HealthService {
 
         double heightCm = request.getHeight();
         double weightKg = request.getWeight();
-        int age = request.getAge();
 
         double heightMeters = heightCm / 100.0;
 
