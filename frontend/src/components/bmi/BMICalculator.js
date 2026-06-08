@@ -11,29 +11,17 @@ function BMICalculator({ bmiData, setBmiData, profile }) {
 
     // INPUT STATE
     const [height, setHeight] = useState(165);
-
     const [weight, setWeight] = useState(62);
 
     const age = profile?.age ?? 25;
-
-    const gender =
-        profile?.gender ?? "PREFER_NOT_TO_SAY";
-
+    const gender = profile?.gender ?? "PREFER_NOT_TO_SAY";
     const activityLevel =
-        profile?.activityLevel ??
-        "MODERATELY_ACTIVE";
-
-    const pregnant =
-        profile?.pregnant ?? false;
-
-    const breastFeeding =
-        profile?.breastFeeding ?? false;
+        profile?.activityLevel ?? "MODERATELY_ACTIVE";
+    const pregnant = profile?.pregnant ?? false;
+    const breastFeeding = profile?.breastFeeding ?? false;
 
     const [heightError, setHeightError] = useState('');
-
     const [weightError, setWeightError] = useState('');
-
- 
 
     // API CALL
     const calculateBMI = async (
@@ -41,14 +29,13 @@ function BMICalculator({ bmiData, setBmiData, profile }) {
         currentWeight = weight
     ) => {
 
-           console.log(
-        'Sending request',
-        {
-            currentHeight,
-            currentWeight
-        }
-    );
-
+        console.log(
+            'Sending request',
+            {
+                currentHeight,
+                currentWeight
+            }
+        );
 
         try {
 
@@ -84,16 +71,23 @@ function BMICalculator({ bmiData, setBmiData, profile }) {
                 error.message ||
                 "Failed to fetch health recommendations";
 
-            if (errorMessage.toLowerCase().includes('height')) {
+            if (
+                errorMessage
+                    .toLowerCase()
+                    .includes('height')
+            ) {
                 setHeightError(errorMessage);
             }
 
-            if (errorMessage.toLowerCase().includes('weight')) {
+            if (
+                errorMessage
+                    .toLowerCase()
+                    .includes('weight')
+            ) {
                 setWeightError(errorMessage);
             }
         }
     };
-
 
     useEffect(() => {
 
@@ -114,10 +108,8 @@ function BMICalculator({ bmiData, setBmiData, profile }) {
             profile.weight ?? 62
         );
 
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [profile]);
-
-
-
 
     // SUCCESS MESSAGE
     const getMessage = () => {
@@ -192,7 +184,10 @@ function BMICalculator({ bmiData, setBmiData, profile }) {
                 <div className="bmi-header">
 
                     <div className="bmi-icon">
-                        <img src={bmiIcon} alt="BMI Icon" />
+                        <img
+                            src={bmiIcon}
+                            alt="BMI Icon"
+                        />
                     </div>
 
                     <div>
@@ -268,7 +263,9 @@ function BMICalculator({ bmiData, setBmiData, profile }) {
                 {/* BUTTON */}
                 <button
                     className="bmi-btn"
-                    onClick={() => calculateBMI(height, weight)}
+                    onClick={() =>
+                        calculateBMI(height, weight)
+                    }
                 >
 
                     <LuRefreshCcw className="btn-icon" />
@@ -286,8 +283,6 @@ function BMICalculator({ bmiData, setBmiData, profile }) {
                 <BMIGauge bmi={bmiData.bmi} />
 
                 {/* MESSAGE */}
-
-
                 <div
                     className="bmi-message"
                     style={{

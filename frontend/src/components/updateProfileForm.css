@@ -110,30 +110,6 @@
   min-height: 120px;
 }
 
-.figma-btn {
-  background-color: #F54996 !important;
-  color: #FFFFFF !important;
-  border: none !important;
-  border-radius: 10px !important;
-  padding: 10px 20px !important;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  width: auto;
-  margin-top: 10px;
-  transition: opacity 0.2s ease;
-}
-
-.btn-wrapper {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 15px;  
-}
-
-.figma-btn:hover {
-  opacity: 0.9;
-}
-
 /* Mobile check: stack side-by-side rows on small screens */
 @media (max-width: 500px) {
   .figma-row {
@@ -226,12 +202,4 @@
 
 [data-theme='dark'] .figma-input.input-success {
     background: #24372b !important;
-}
-
-[data-theme='dark'] .figma-btn {
-    background: #f62d87 !important;
-}
-
-[data-theme='dark'] .figma-btn:hover {
-    opacity: 0.92;
 }
