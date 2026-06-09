@@ -63,6 +63,20 @@ services:
     networks:
       - app-network
 
+  journal-service:
+    build:
+      context: ./journal-service
+      dockerfile: Dockerfile
+    environment:
+      - MONGODB_URI=mongodb://root:${MONGO_ROOT_PASSWORD:?MONGO_ROOT_PASSWORD must be set}@mongodb:27017/mla-fitnessapp?authSource=admin
+      - JWT_SECRET=local_dev_jwt_secret_change_me_1234567890
+    ports:
+      - "8082:8082"
+    depends_on:
+      - mongodb
+    networks:
+      - app-network
+
   mongodb:
     image: mongo:latest
     environment:

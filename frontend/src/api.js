@@ -22,6 +22,48 @@ const healthApi = axios.create({
     baseURL: getHealthUrl()
 });
 
+function getJournalUrl() {
+    return getServiceUrl(8082, process.env.REACT_APP_JOURNAL_API_URL);
+}
+
+const journalApi = axios.create({
+    baseURL: getJournalUrl()
+});
+
+// Same Bearer-token contract as the main API: the journal-service validates the
+// JWT minted by authservice using the shared secret.
+journalApi.interceptors.request.use((config) => {
+    const token = localStorage.getItem('authToken');
+
+    if (token) {
+        config.headers = {
+            ...config.headers,
+            Authorization: `Bearer ${token}`
+        };
+    }
+
+    return config;
+});
+
+// An expired/invalid token (e.g. past the 24h TTL) should bounce the user to
+// login instead of failing the journal save silently — same as the main API.
+journalApi.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        if (error.response?.status === 401) {
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('userId');
+            localStorage.removeItem('username');
+
+            if (globalThis.window !== undefined) {
+                globalThis.window.location.href = '/login';
+            }
+        }
+
+        return Promise.reject(error);
+    }
+);
+
 api.interceptors.request.use((config) => {
     const token = localStorage.getItem('authToken');
 
@@ -123,7 +165,7 @@ export const getWeeklyExercises = async (start, end) => {
     return response.data;
 };
 
-export { api };
+export { api, journalApi };
 
 export const getHealthRecommendations = async (healthData) => {
     try {

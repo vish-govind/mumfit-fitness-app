@@ -1,85 +1,64 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Button } from 'react-bootstrap';
-import moment from 'moment';
+import React, { useState } from 'react';
 import PropTypes from 'prop-types';
-import { getWeeklyExercises } from '../api';
+import { Sparkles } from 'lucide-react';
+import TodayFlow from './brightspots/TodayFlow';
+import PositivityTrail from './brightspots/PositivityTrail';
+import HardMomentButton from './brightspots/HardMomentModal';
 import './journal.css';
 
-const DEMO_EXERCISES = [
-  { exerciseType: 'Walking', totalDuration: 30 },
-  { exerciseType: 'Yoga', totalDuration: 45 },
-  { exerciseType: 'Mat Pilates', totalDuration: 25 },
-];
+const TABS = { TODAY: 'today', TRAIL: 'trail' };
 
 const Journal = ({ currentUser }) => {
-  const [startDate, setStartDate] = useState(moment().startOf('week').toDate());
-  const [endDate, setEndDate] = useState(moment().endOf('week').toDate());
-  const [exercises, setExercises] = useState([]);
+    const [tab, setTab] = useState(TABS.TODAY);
 
-  const fetchExercises = useCallback(async () => {
-    const effectiveUser = String(currentUser || localStorage.getItem('username') || '').trim();
-    if (!effectiveUser) {
-      setExercises(DEMO_EXERCISES);
-      return;
-    }
+    return (
+        <div className="bright-spots">
+            <header className="bs-header">
+                <span className="bs-header__icon" aria-hidden="true">
+                    <Sparkles size={22} />
+                </span>
+                <div>
+                    <h1 className="bs-header__title">Bright Spots</h1>
+                    <p className="bs-header__subtitle">Collect the good moments</p>
+                </div>
+            </header>
 
-    try {
-      const response = await getWeeklyExercises(
-        moment(startDate).format('YYYY-MM-DD'),
-        moment(endDate).format('YYYY-MM-DD'),
-      );
+            <main className="bs-container">
+                <div className="bs-tabs" role="tablist" aria-label="Journal views">
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={tab === TABS.TODAY}
+                        className={`bs-tab ${tab === TABS.TODAY ? 'is-active' : ''}`}
+                        onClick={() => setTab(TABS.TODAY)}
+                    >
+                        Today
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={tab === TABS.TRAIL}
+                        className={`bs-tab ${tab === TABS.TRAIL ? 'is-active' : ''}`}
+                        onClick={() => setTab(TABS.TRAIL)}
+                    >
+                        Positivity Trail
+                    </button>
+                </div>
 
-      if (response.stats && Array.isArray(response.stats)) {
-        setExercises(response.stats);
-      } else {
-        setExercises([]);
-      }
-    } catch (error) {
-      console.error('Failed to fetch exercises', error);
-      setExercises(DEMO_EXERCISES);
-    }
-  }, [currentUser, startDate, endDate]);
+                {tab === TABS.TODAY ? (
+                    <TodayFlow currentUser={currentUser} onViewTrail={() => setTab(TABS.TRAIL)} />
+                ) : (
+                    <PositivityTrail />
+                )}
+            </main>
 
-  useEffect(() => {
-    fetchExercises();
-  }, [fetchExercises]);
-
-  const goToPreviousWeek = () => {
-    setStartDate(moment(startDate).subtract(1, 'weeks').startOf('week').toDate());
-    setEndDate(moment(endDate).subtract(1, 'weeks').endOf('week').toDate());
-  };
-
-  const goToNextWeek = () => {
-    setStartDate(moment(startDate).add(1, 'weeks').startOf('week').toDate());
-    setEndDate(moment(endDate).add(1, 'weeks').endOf('week').toDate());
-  };
-
-  return (
-    <div className="journal-container">
-      <h4>Weekly Exercise Journal</h4>
-      <br></br>
-      <div className="date-range">
-        <Button className="button-small" onClick={goToPreviousWeek}>&larr; Previous</Button>
-        <span>{moment(startDate).format('YYYY-MM-DD')} to {moment(endDate).format('YYYY-MM-DD')}</span>
-        <Button className="button-small" onClick={goToNextWeek}>Next &rarr;</Button>
+            <HardMomentButton />
         </div>
-      <ul>
-        {exercises && exercises.length > 0 ? (
-          exercises.map((exercise) => (
-            <li key={`${exercise.exerciseType}-${exercise.totalDuration}`} className="exercise-journal-data">
-              {exercise.exerciseType} - {exercise.totalDuration} minutes
-            </li>
-          ))
-        ) : (
-          <li>No exercises found for this period.</li>
-        )}
-      </ul>
-    </div>
-  );
+    );
 };
 
 Journal.propTypes = {
-  currentUser: PropTypes.string,
+    currentUser: PropTypes.string,
 };
 
 export default Journal;
