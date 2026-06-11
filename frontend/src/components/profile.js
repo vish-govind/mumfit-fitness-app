@@ -190,12 +190,16 @@ const Profile = ({ currentUser }) => {
         );
 
         console.log(
-          'PAYLOAD:',
+          'Calling PUT /profile/update',
           payload
         );
 
         await updateProfile(
           payload
+        );
+
+        console.log(
+          'PUT /profile/update successful'
         );
 
         setSaveMessage(
