@@ -127,6 +127,7 @@ docker-compose down [servicename]
 ## Development without using Docker-Compose
 
 #### Running Node.js Activity Tracker
+Before starting the service, create a local `.env` file from the provided `.env.example` template and replace `<YOUR_MONGO_PASSWORD>` with your MongoDB root password.
 
 ```sh
 cd activity-tracking
