@@ -176,7 +176,7 @@ export const getHealthRecommendations = async (healthData) => {
         return response.data;
     } catch (error) {
         console.error(
-            'Error fetching health recommendations:',
+            'Error fetching health recommendations from health-service:',
             error
         );
         throw error;

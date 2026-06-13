@@ -2,9 +2,9 @@
 
 A simple and interactive fitness tracking application built with multiple microservices and programming languages. This application allows users to track their exercises and monitor their progress over time.
 
-The Activity Tracking functionality uses the MERN stack (MongoDB, Express.js, React, Node.js), the Analytics service uses Python/Flask and the Authentication Microservice using Java.
+The Activity Tracking functionality uses the MERN stack (MongoDB, Express.js, React, Node.js), the Analytics service uses Python/Flask and the Authentication, Health Recommendation and Journal  Microservice using Java.
 
-![Screenshot](screenshots/frontpage.png)  
+![Screenshot](screenshots/mumfit.png)  
 
 ### Project Setup Instructions
 
@@ -15,8 +15,12 @@ The Activity Tracking functionality uses the MERN stack (MongoDB, Express.js, Re
 ### Current Features
 
 - User registration for personalized tracking
+- Personalized profile page to maintain user profile information
 - Log various types of exercises with descriptions, duration, and date
 - See weekly and overall statistics
+- Streak and water intake tracking 
+- Track your mood and positive moments with Bright Spots
+- Get BMI and personalized health recommendations from BMI and nutrition tab 
 - Interactive UI with Material-UI components
 - Real-time data persistence with MongoDB
 
@@ -123,6 +127,7 @@ docker-compose down [servicename]
 ## Development without using Docker-Compose
 
 #### Running Node.js Activity Tracker
+Before starting the service, create a local `.env` file from the provided `.env.example` template and replace `<YOUR_MONGO_PASSWORD>` with your MongoDB root password.
 
 ```sh
 cd activity-tracking
@@ -139,6 +144,18 @@ flask run -h localhost -p 5050
 #### Running Java application
 ```sh
 cd authservice
+./gradlew clean build
+./gradlew bootRun
+```
+
+```sh
+cd health-service
+./gradlew clean build
+./gradlew bootRun
+```
+
+```sh
+cd journal-service
 ./gradlew clean build
 ./gradlew bootRun
 ```
@@ -237,3 +254,6 @@ To track metrics from your microservices, you can:
 - **Grafana won't start**: Check that port 3000 is not in use
 - **Prometheus won't connect to Node Exporter**: Ensure all containers are on the same Docker network (`app-network`)
 - **No metrics in Prometheus**: Wait 30+ seconds for the first scrape interval to complete
+
+### Note
+Before deploying to staging or production, ensure that the frontend hostname/domain is included in the allowed origins configuration of both the **health-service** and **journal-service**. Otherwise, browser requests may be blocked by CORS even if the services are running correctly.
